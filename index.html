@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ESSENZ GESTION | Plataforma Web en Línea</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -74,10 +77,18 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2.5">
-                    <button onclick="window.exportarRespaldo()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer flex items-center gap-1.5" title="Descargar copia de seguridad">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="window.exportarExcel()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60 transition cursor-pointer flex items-center gap-1.5" title="Descargar reporte completo en Excel (.xlsx)">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span class="hidden md:inline">Excel</span>
+                    </button>
+                    <button onclick="window.exportarPDF()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700/60 transition cursor-pointer flex items-center gap-1.5" title="Descargar reporte ejecutivo en PDF">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span class="hidden md:inline">PDF</span>
+                    </button>
+                    <button onclick="window.exportarRespaldo()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer flex items-center gap-1.5" title="Descargar copia de seguridad JSON">
                         <i class="fa-solid fa-download"></i>
-                        <span class="hidden md:inline">Respaldo</span>
+                        <span class="hidden md:inline">JSON</span>
                     </button>
                     <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer flex items-center gap-1.5" title="Cargar archivo o respaldo anterior">
                         <i class="fa-solid fa-upload"></i>
@@ -163,27 +174,55 @@
 
             <!-- SECCIÓN 2: INVENTARIO Y CONTEO FÍSICO -->
             <section id="view-inventario" class="hidden space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-3">
+                <!-- RESUMEN DE EXISTENCIAS EN INVENTARIO -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
                         <div>
-                            <h2 class="text-base font-bold text-slate-900">Control de Inventario & Conteo Físico Real</h2>
-                            <p class="text-xs text-slate-500">Compara el stock teórico contra tu conteo físico y ajusta diferencias.</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Existencias Sistema</p>
+                            <p id="inv-total-existencias" class="text-2xl font-extrabold text-slate-900 mt-1">0 unid.</p>
+                            <p id="inv-total-referencias" class="text-xs text-slate-500 mt-0.5">0 referencias activas</p>
                         </div>
-                        <div class="flex flex-1 max-w-lg sm:ml-auto gap-2">
-                            <div class="relative flex-1">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" id="search-inventario" oninput="window.renderInventario()" placeholder="Buscar por SKU, nombre o género..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
-                            </div>
-                            <select id="filter-genero-inventario" onchange="window.renderInventario()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
-                                <option value="TODOS">Todos los géneros</option>
-                                <option value="Masculino">Masculino</option>
-                                <option value="Femenino">Femenino</option>
-                                <option value="Unisex">Unisex</option>
-                            </select>
+                        <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-boxes-stacked text-lg"></i>
                         </div>
                     </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Conteo Físico</p>
+                            <p id="inv-total-fisico" class="text-2xl font-extrabold text-indigo-600 mt-1">0 unid.</p>
+                            <p id="inv-total-diferencia" class="text-xs text-slate-500 mt-0.5">Diferencia global: 0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i class="fa-solid fa-clipboard-check text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Valor Total Inventario</p>
+                            <p id="inv-valor-total" class="text-2xl font-extrabold text-emerald-600 mt-1">$0</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Calculado sobre stock del sistema</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-sack-dollar text-lg"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-inventario" oninput="window.renderInventario()" placeholder="Buscar por código SKU, referencia o género..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        </div>
+                        <select id="filter-genero-inventario" onchange="window.renderInventario()" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                            <option value="TODOS">Todos los géneros</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Unisex">Unisex</option>
+                        </select>
+                    </div>
                     <button onclick="window.openProductoModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
-                        <i class="fa-solid fa-plus text-amber-400"></i> Agregar Referencia
+                        <i class="fa-solid fa-plus text-amber-400"></i> Nueva Referencia
                     </button>
                 </div>
 
@@ -192,14 +231,14 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                    <th class="py-3.5 px-4">Código SKU</th>
-                                    <th class="py-3.5 px-4">Producto / Envase</th>
+                                    <th class="py-3.5 px-4">SKU</th>
+                                    <th class="py-3.5 px-4">Producto / Referencia</th>
                                     <th class="py-3.5 px-4 text-center">Género</th>
                                     <th class="py-3.5 px-4 text-center">Stock Sistema</th>
                                     <th class="py-3.5 px-4 text-center">Conteo Físico</th>
                                     <th class="py-3.5 px-4 text-center">Diferencia</th>
                                     <th class="py-3.5 px-4 text-right">Precio Unit.</th>
-                                    <th class="py-3.5 px-4 text-right">Acciones</th>
+                                    <th class="py-3.5 px-4 text-right">Ajustar / Eliminar</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody-inventario" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -208,42 +247,38 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 3: CLIENTES Y CARTERA -->
+            <!-- SECCIÓN 3: CLIENTES & CARTERA -->
             <section id="view-cartera" class="hidden space-y-4">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                     <div>
-                        <h2 class="text-base font-bold text-slate-900">Cuentas por Cobrar & Historial de Clientes</h2>
-                        <p class="text-xs text-slate-500">Consolidado de deuda por cliente y detalle de saldos pendientes por pedido.</p>
+                        <h2 class="text-base font-bold text-slate-900">Cartera & Saldos por Cobrar</h2>
+                        <p class="text-xs text-slate-500">Control de abonos pendientes y consolidado por cliente.</p>
                     </div>
                     <div class="relative flex-1 max-w-md">
                         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="search-cartera" oninput="window.renderCartera()" placeholder="Buscar cliente o producto en cartera..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <input type="text" id="search-cartera" oninput="window.renderCartera()" placeholder="Buscar cliente o producto con saldo..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
                     </div>
                 </div>
 
-                <!-- CONSOLIDADO TOTAL ADEUDADO POR CLIENTE -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-users-viewfinder text-amber-600"></i> Total Adeudado por Cliente
-                        </h3>
-                        <span id="cartera-clientes-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">0 clientes con saldo</span>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Total Adeudado por Cliente</h3>
+                        <span id="cartera-clientes-count" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">0 clientes con saldo</span>
                     </div>
                     <div id="grid-deuda-por-cliente" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
                 </div>
 
-                <!-- DETALLE DE PEDIDOS CON SALDO PENDIENTE -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                     <th class="py-3.5 px-4">Cliente</th>
-                                    <th class="py-3.5 px-4">Pedido</th>
-                                    <th class="py-3.5 px-4">Total</th>
+                                    <th class="py-3.5 px-4">Producto</th>
+                                    <th class="py-3.5 px-4">Total Pedido</th>
                                     <th class="py-3.5 px-4">Abonado</th>
                                     <th class="py-3.5 px-4">Saldo Pendiente</th>
-                                    <th class="py-3.5 px-4 text-right">Registrar Pago</th>
+                                    <th class="py-3.5 px-4 text-right">Acción</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody-cartera" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -252,7 +287,7 @@
                 </div>
             </section>
 
-            <!-- SECCIÓN 4: GASTOS Y UTILIDAD -->
+            <!-- SECCIÓN 4: GASTOS & UTILIDAD -->
             <section id="view-gastos" class="hidden space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-3">
@@ -290,68 +325,72 @@
 
             <!-- SECCIÓN 5: REPORTES & INDICADORES -->
             <section id="view-reportes" class="hidden space-y-6">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-bold text-slate-900">Resumen Ejecutivo & Métricas Comerciales</h2>
                         <p class="text-xs text-slate-500">Consolidado financiero, volumen de unidades vendidas y ranking de referencias.</p>
                     </div>
-                    <div class="relative flex-1 max-w-md">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="text" id="search-reportes" oninput="window.renderAll()" placeholder="Filtrar indicadores y ranking por producto o cliente..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-2xl lg:justify-end">
+                        <div class="relative flex-1 max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-reportes" oninput="window.renderAll()" placeholder="Filtrar indicadores y ranking por producto o cliente..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="window.exportarExcel()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-excel"></i> Excel
+                            </button>
+                            <button onclick="window.exportarPDF()" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-pdf"></i> PDF
+                            </button>
+                            <button onclick="window.exportarRespaldo()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 shadow-xs transition cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-code"></i> JSON
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- KPIs FINANCIEROS Y DE VOLUMEN -->
-                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <!-- TARJETAS KPI -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ventas Totales</p>
-                        <p id="kpi-ventas" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">$0</p>
-                        <p id="kpi-pedidos-count" class="text-xs text-slate-500 mt-1">0 pedidos registrados</p>
+                        <p id="kpi-ventas" class="text-xl font-extrabold text-slate-900 mt-1">$0</p>
+                        <p id="kpi-pedidos-count" class="text-xs text-slate-500 mt-0.5">0 pedidos registrados</p>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Unidades Vendidas</p>
-                        <p id="kpi-unidades" class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-1">0</p>
-                        <p class="text-xs text-slate-500 mt-1">Frascos totales despachados/pedidos</p>
+                        <p id="kpi-unidades" class="text-xl font-extrabold text-indigo-600 mt-1">0</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Frascos totales</p>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo por Cobrar</p>
-                        <p id="kpi-cartera" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">$0</p>
-                        <p class="text-xs text-slate-500 mt-1">Pendiente en cartera</p>
+                        <p id="kpi-cartera" class="text-xl font-extrabold text-amber-600 mt-1">$0</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Cartera pendiente</p>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Gastos Operativos</p>
-                        <p id="kpi-gastos" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">$0</p>
-                        <p class="text-xs text-slate-500 mt-1">Insumos y operación</p>
+                        <p id="kpi-gastos" class="text-xl font-extrabold text-rose-600 mt-1">$0</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Egresos registrados</p>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Utilidad Neta</p>
-                        <p id="kpi-utilidad" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">$0</p>
-                        <p class="text-xs text-slate-500 mt-1">Recaudado menos gastos</p>
+                        <p id="kpi-utilidad" class="text-xl font-extrabold text-emerald-600 mt-1">$0</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Recaudo menos gastos</p>
                     </div>
                 </div>
 
-                <!-- TOP 5 PRODUCTOS MÁS VENDIDOS -->
+                <!-- TOP 5 PRODUCTOS & RESUMEN OPERATIVO -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                        <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                                    <i class="fa-solid fa-trophy text-amber-500"></i> Top 5 Productos Más Vendidos
-                                </h3>
-                                <p class="text-xs text-slate-500">Ranking calculado por cantidad de frascos vendidos</p>
-                            </div>
-                        </div>
-                        <div id="top-5-productos-list" class="space-y-3.5"></div>
+                    <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-trophy text-amber-500"></i> Top 5 Productos Más Vendidos
+                        </h3>
+                        <div id="top-5-productos-list" class="space-y-2.5"></div>
                     </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                                <i class="fa-solid fa-chart-simple text-indigo-600"></i> Resumen de Recaudo & Cumplimiento
-                            </h3>
-                            <p class="text-xs text-slate-500 mb-4">Estado actual de cartera y entregas</p>
-                            <div id="resumen-operativo-cards" class="space-y-3"></div>
-                        </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-indigo-600"></i> Estado Operativo & Recaudo
+                        </h3>
+                        <div id="resumen-operativo-cards" class="space-y-2.5"></div>
                     </div>
                 </div>
             </section>
@@ -379,14 +418,16 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-600 mb-1">Producto / Referencia *</label>
-                        <input type="text" id="ped-producto" list="lista-productos-datalist" required placeholder="Ej. Frasco Ámbar 100ml" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <input type="text" id="ped-producto" list="lista-productos-datalist" oninput="window.checkDisponibilidadPedido()" onchange="window.checkDisponibilidadPedido()" required placeholder="Ej. Frasco Ámbar 100ml" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                         <datalist id="lista-productos-datalist"></datalist>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad *</label>
-                        <input type="number" id="ped-cantidad" value="1" min="1" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <input type="number" id="ped-cantidad" value="1" min="1" oninput="window.checkDisponibilidadPedido()" onchange="window.checkDisponibilidadPedido()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     </div>
                 </div>
+                <!-- ALERTA EN TIEMPO REAL DE DISPONIBILIDAD DE INVENTARIO -->
+                <div id="ped-stock-alert" class="hidden p-3 rounded-xl border text-xs font-semibold flex items-center gap-2.5"></div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Personalización / Texto Grabado</label>
                     <input type="text" id="ped-grabado" placeholder="Ej. Iniciales M&A o Sin grabado" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
@@ -527,6 +568,37 @@
 
     <!-- LÓGICA DE AUTENTICACIÓN Y DATOS -->
     <script>
+        function formatCOP(val) {
+            return '$' + (Math.round(Number(val) || 0)).toLocaleString('es-CO');
+        }
+        window.formatCOP = formatCOP;
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            const text = document.getElementById('toast-text');
+            if (!toast || !text) return;
+            text.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+        window.showToast = showToast;
+
+        window.doEssenzLogin = function() {
+            const u = (document.getElementById('login-username')?.value || '').trim();
+            const p = (document.getElementById('login-password')?.value || '').trim();
+            const err = document.getElementById('login-error-msg');
+            if (u === 'Gerencia' && p === 'Gohan2018*') {
+                if (err) err.classList.add('hidden');
+                try { sessionStorage.setItem('essenz_auth', '1'); } catch (e) {}
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app-container').classList.remove('hidden');
+                if (typeof window.renderAll === 'function') window.renderAll();
+            } else {
+                if (err) err.classList.remove('hidden');
+            }
+        };
+
         const RAW_ESSENZ_TSV = `Fecha Pedido	Referencia	Cantidad	Nombre	Genero	Presentación	Personalizado	Personalizado?	Cliente	Entregado	valor	Pago
 NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Luis RH	si	Luis Rojas	si	$        45.000	si
 NA	Inspiración de Toy Boy (Moschino)	1	Toy Boy	Masculino	50 ml	Luis RH	si	Luis Rojas	si	$        45.000	si
@@ -871,75 +943,338 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             a.download = 'respaldo-essenz-' + new Date().toISOString().slice(0, 10) + '.json';
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Respaldo descargado');
+            showToast('Respaldo JSON descargado');
         };
 
-        window.importarDesdeArchivo = function(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                try {
-                    const text = e.target.result;
-                    let imported = null;
-                    if (file.name.endsWith('.json')) {
-                        imported = JSON.parse(text);
-                    } else {
-                        // Extraer datos si subes el archivo .html descargado anteriormente
-                        const match = text.match(/const\s+(?:INITIAL_ESSENZ_DATA|defaultData|initialData)\s*=\s*(\{[\s\S]*?\});/);
-                        if (match && match[1]) {
-                            imported = Function('"use strict";return (' + match[1] + ')')();
+        window.exportarExcel = function() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Cargando librería Excel, intenta en un segundo');
+                return;
+            }
+            const wb = XLSX.utils.book_new();
+            const fechaHoy = new Date().toISOString().slice(0, 10);
+
+            const pedidosRows = (window.essenzState.pedidos || []).map(p => ({
+                'ID': p.id || '',
+                'Fecha': p.fecha || '',
+                'Cliente': p.cliente || '',
+                'Contacto / Info': p.contacto || '',
+                'Producto / Referencia': p.producto || '',
+                'Cantidad': Number(p.cantidad) || 1,
+                'Grabado': p.grabado || '',
+                'Valor Total': Number(p.total) || 0,
+                'Abonado': Number(p.abono) || 0,
+                'Saldo Pendiente': Math.max(0, (Number(p.total) || 0) - (Number(p.abono) || 0)),
+                'Estado': p.estado || ''
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pedidosRows), 'Pedidos');
+
+            const invRows = (window.essenzState.inventario || []).map((i, idx) => ({
+                'Código SKU': i.sku || ('ESZ-' + String(idx + 1).padStart(3, '0')),
+                'Producto / Referencia': i.nombre || '',
+                'Género': i.genero || 'Unisex',
+                'Stock Sistema': Number(i.stock) || 0,
+                'Conteo Físico': Number(i.fisico) || 0,
+                'Diferencia': (Number(i.fisico) || 0) - (Number(i.stock) || 0),
+                'Precio Unitario': Number(i.precio) || 0,
+                'Valor Total Stock': (Number(i.stock) || 0) * (Number(i.precio) || 0)
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows), 'Inventario');
+
+            const carteraRows = (window.essenzState.pedidos || [])
+                .filter(p => (Number(p.total) || 0) > (Number(p.abono) || 0))
+                .map(p => ({
+                    'Cliente': p.cliente || '',
+                    'Producto': p.producto || '',
+                    'Cantidad': Number(p.cantidad) || 1,
+                    'Total Pedido': Number(p.total) || 0,
+                    'Abonado': Number(p.abono) || 0,
+                    'Saldo Pendiente': Math.max(0, (Number(p.total) || 0) - (Number(p.abono) || 0))
+                }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(carteraRows), 'Cartera Pendiente');
+
+            const gastosRows = (window.essenzState.gastos || []).map(g => ({
+                'Fecha': g.fecha || '',
+                'Categoría': g.categoria || '',
+                'Descripción': g.descripcion || '',
+                'Monto': Number(g.monto) || 0
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(gastosRows.length ? gastosRows : [{ 'Fecha': '', 'Categoría': 'Sin gastos', 'Descripción': '', 'Monto': 0 }]), 'Gastos');
+
+            XLSX.writeFile(wb, `ESSENZ-GESTION-Reporte-${fechaHoy}.xlsx`);
+            showToast('Reporte Excel (.xlsx) descargado');
+        };
+
+        window.exportarPDF = function() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Cargando librería PDF, intenta en un segundo');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const docPdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const fechaHoy = new Date().toLocaleDateString('es-CO');
+
+            const pedidos = window.essenzState.pedidos || [];
+            const inventario = window.essenzState.inventario || [];
+            const gastos = window.essenzState.gastos || [];
+
+            const totalVentas = pedidos.reduce((a, p) => a + (Number(p.total) || 0), 0);
+            const totalUnidades = pedidos.reduce((a, p) => a + (Number(p.cantidad) || 1), 0);
+            const totalRecaudado = pedidos.reduce((a, p) => a + (Number(p.abono) || 0), 0);
+            const totalCartera = Math.max(0, totalVentas - totalRecaudado);
+            const totalGastos = gastos.reduce((a, g) => a + (Number(g.monto) || 0), 0);
+            const totalExistencias = inventario.reduce((a, i) => a + (Number(i.stock) || 0), 0);
+
+            docPdf.setFillColor(15, 23, 42);
+            docPdf.rect(0, 0, 210, 28, 'F');
+            docPdf.setTextColor(251, 191, 36);
+            docPdf.setFontSize(16);
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.text('ESSENZ GESTION', 14, 13);
+            docPdf.setTextColor(255, 255, 255);
+            docPdf.setFontSize(9);
+            docPdf.setFont('helvetica', 'normal');
+            docPdf.text(`Reporte Ejecutivo Operativo, Financiero e Inventario · Fecha: ${fechaHoy}`, 14, 21);
+
+            docPdf.setTextColor(15, 23, 42);
+            docPdf.setFontSize(11);
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.text('1. Indicadores Generales', 14, 38);
+
+            docPdf.autoTable({
+                startY: 41,
+                head: [['Indicador', 'Valor', 'Indicador', 'Valor']],
+                body: [
+                    ['Ventas Totales', formatCOP(totalVentas), 'Unidades Vendidas', `${totalUnidades} frascos`],
+                    ['Total Recaudado', formatCOP(totalRecaudado), 'Saldo por Cobrar', formatCOP(totalCartera)],
+                    ['Gastos Operativos', formatCOP(totalGastos), 'Utilidad Neta', formatCOP(totalRecaudado - totalGastos)],
+                    ['Existencias en Inventario', `${totalExistencias} unid.`, 'Referencias Activas', `${inventario.length} SKUs`]
+                ],
+                theme: 'grid',
+                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: 8 },
+                bodyStyles: { fontSize: 8 }
+            });
+
+            // Top 5 Productos
+            const conteoMap = new Map();
+            pedidos.forEach(p => {
+                const k = (p.producto || 'Sin referencia').trim();
+                if (!conteoMap.has(k)) conteoMap.set(k, { nombre: k, unidades: 0, ingresos: 0 });
+                const e = conteoMap.get(k);
+                e.unidades += (Number(p.cantidad) || 1);
+                e.ingresos += (Number(p.total) || 0);
+            });
+            const top5Rows = Array.from(conteoMap.values())
+                .sort((a, b) => b.unidades - a.unidades)
+                .slice(0, 5)
+                .map((item, i) => [`#${i + 1}`, item.nombre, `${item.unidades} unid.`, formatCOP(item.ingresos)]);
+
+            docPdf.setFontSize(11);
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.text('2. Top 5 Productos Más Vendidos', 14, docPdf.lastAutoTable.finalY + 10);
+
+            docPdf.autoTable({
+                startY: docPdf.lastAutoTable.finalY + 13,
+                head: [['Puesto', 'Referencia', 'Unidades', 'Total Facturado']],
+                body: top5Rows.length ? top5Rows : [['-', 'Sin ventas registradas', '0', '$0']],
+                theme: 'striped',
+                headStyles: { fillColor: [30, 41, 59], fontSize: 8 },
+                bodyStyles: { fontSize: 8 }
+            });
+
+            // Cartera por Cliente
+            const deudaMap = new Map();
+            pedidos.filter(p => (Number(p.total) || 0) > (Number(p.abono) || 0)).forEach(p => {
+                const c = (p.cliente || 'Sin cliente').trim();
+                const s = Math.max(0, (Number(p.total) || 0) - (Number(p.abono) || 0));
+                if (!deudaMap.has(c)) deudaMap.set(c, { cliente: c, saldo: 0, frascos: 0 });
+                deudaMap.get(c).saldo += s;
+                deudaMap.get(c).frascos += (Number(p.cantidad) || 1);
+            });
+            const carteraRows = Array.from(deudaMap.values())
+                .sort((a, b) => b.saldo - a.saldo)
+                .map(c => [c.cliente, `${c.frascos} unid.`, formatCOP(c.saldo)]);
+
+            docPdf.setFontSize(11);
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.text('3. Cartera Pendiente por Cliente', 14, docPdf.lastAutoTable.finalY + 10);
+
+            docPdf.autoTable({
+                startY: docPdf.lastAutoTable.finalY + 13,
+                head: [['Cliente', 'Frascos Pendientes', 'Total Adeudado']],
+                body: carteraRows.length ? carteraRows : [['Sin saldos pendientes', '0', '$0']],
+                theme: 'striped',
+                headStyles: { fillColor: [180, 83, 9], fontSize: 8 },
+                bodyStyles: { fontSize: 8 }
+            });
+
+            // Inventario resumido
+            const invRows = inventario.map((i, idx) => [
+                i.sku || ('ESZ-' + String(idx + 1).padStart(3, '0')),
+                i.nombre || '',
+                i.genero || 'Unisex',
+                String(Number(i.stock) || 0),
+                String(Number(i.fisico) || 0)
+            ]);
+
+            docPdf.addPage();
+            docPdf.setFontSize(11);
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.text('4. Inventario y Existencias Actuales', 14, 16);
+
+            docPdf.autoTable({
+                startY: 20,
+                head: [['SKU', 'Producto / Referencia', 'Género', 'Stock Sist.', 'Conteo Fís.']],
+                body: invRows,
+                theme: 'grid',
+                headStyles: { fillColor: [15, 23, 42], fontSize: 8 },
+                bodyStyles: { fontSize: 7.5 }
+            });
+
+            docPdf.save(`ESSENZ-GESTION-Reporte-${new Date().toISOString().slice(0, 10)}.pdf`);
+            showToast('Reporte PDF descargado');
+        };
+        window.openPedidoModal = () => {
+            document.getElementById('modal-pedido').classList.remove('hidden');
+            window.checkDisponibilidadPedido();
+        };
+        window.openProductoModal = () => document.getElementById('modal-producto').classList.remove('hidden');
+        window.openGastoModal = () => document.getElementById('modal-gasto').classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        window.findInventarioMatch = function(textoProducto) {
+            const q = (textoProducto || '').trim().toLowerCase();
+            if (!q) return null;
+            return window.essenzState.inventario.find(item => {
+                const nom = (item.nombre || '').toLowerCase();
+                const sku = (item.sku || '').toLowerCase();
+                if (nom === q || sku === q) return true;
+                // Coincidencia flexible entre "Nombre (Referencia)" del pedido y "Nombre - Referencia (50 ml)" del inventario
+                const refMatch = q.match(/\(([^)]+)\)/);
+                const refInner = refMatch ? refMatch[1].trim() : '';
+                const nombreBase = q.replace(/\([^)]*\)/g, '').trim();
+                if (refInner && nom.includes(refInner)) return true;
+                if (nombreBase && nombreBase.length >= 4 && nom.startsWith(nombreBase)) return true;
+                return false;
+            }) || null;
+        };
+
+        window.checkDisponibilidadPedido = function() {
+            const alertBox = document.getElementById('ped-stock-alert');
+            if (!alertBox) return;
+            const prodText = document.getElementById('ped-producto')?.value || '';
+            const cantSolicitada = parseInt(document.getElementById('ped-cantidad')?.value, 10) || 1;
+
+            if (!prodText.trim()) {
+                alertBox.classList.add('hidden');
+                return;
+            }
+
+            const itemInv = window.findInventarioMatch(prodText);
+            alertBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800');
+
+            if (!itemInv) {
+                alertBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-info text-sm shrink-0"></i> <span>Referencia no vinculada aún en el catálogo de inventario.</span>`;
+                return;
+            }
+
+            const disponible = Number(itemInv.stock) || 0;
+            if (disponible <= 0) {
+                alertBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                alertBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-sm shrink-0"></i> <span><strong>¡Alerta sin stock!</strong> ${itemInv.sku} (${itemInv.nombre}) tiene <strong>0 unidades</strong> disponibles en inventario.</span>`;
+            } else if (cantSolicitada > disponible) {
+                alertBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                alertBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-sm shrink-0"></i> <span><strong>Stock insuficiente:</strong> Solicitas ${cantSolicitada} unid., pero ${itemInv.sku} solo tiene <strong>${disponible} disponible${disponible === 1 ? '' : 's'}</strong>.</span>`;
+            } else if (disponible - cantSolicitada <= 2) {
+                alertBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+                alertBox.innerHTML = `<i class="fa-solid fa-bell text-sm shrink-0"></i> <span><strong>Stock bajo:</strong> Hay <strong>${disponible} unid.</strong> disponibles de ${itemInv.sku} (quedarán ${disponible - cantSolicitada} al marcar).</span>`;
+            } else {
+                alertBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-check text-sm shrink-0"></i> <span><strong>Disponible en inventario:</strong> ${itemInv.sku} cuenta con <strong>${disponible} unidades</strong> en stock.</span>`;
+            }
+        };
+
+        async function persistData() {
+            try {
+                localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState));
+            } catch (e) {}
+            if (typeof window.syncToFirebase === 'function') {
+                await window.syncToFirebase(window.essenzState);
+            }
+            window.renderAll();
+        }
+
+        window.savePedido = async function() {
+            const cliente = document.getElementById('ped-cliente').value.trim();
+            const contacto = document.getElementById('ped-contacto').value.trim();
+            const producto = document.getElementById('ped-producto').value.trim();
+            const cantidad = parseInt(document.getElementById('ped-cantidad').value) || 1;
+            const grabado = document.getElementById('ped-grabado').value.trim() || 'Sin grabado';
+            const total = parseFloat(document.getElementById('ped-total').value) || 0;
+            const abono = parseFloat(document.getElementById('ped-abono').value) || 0;
+            const estado = document.getElementById('ped-estado').value;
+
+            const prodItem = window.findInventarioMatch(producto);
+            let inventarioDescontado = false;
+
+            // Descontar de inventario cuando se crea directamente como Marcado
+            if (prodItem && estado === 'Marcado') {
+                const stockActual = Number(prodItem.stock) || 0;
+                prodItem.stock = Math.max(0, stockActual - cantidad);
+                prodItem.fisico = Math.max(0, (Number(prodItem.fisico) || 0) - cantidad);
+                inventarioDescontado = true;
+            }
+
+            window.essenzState.pedidos.unshift({
+                id: 'PED-' + Date.now(),
+                fecha: new Date().toLocaleDateString('es-CO'),
+                cliente, contacto, producto, cantidad, grabado, total, abono, estado,
+                inventarioDescontado
+            });
+
+            window.closeModal('modal-pedido');
+            document.getElementById('ped-cliente').value = '';
+            document.getElementById('ped-contacto').value = '';
+            document.getElementById('ped-producto').value = '';
+            document.getElementById('ped-grabado').value = '';
+            document.getElementById('ped-total').value = '';
+            document.getElementById('ped-abono').value = '0';
+            const alertBox = document.getElementById('ped-stock-alert');
+            if (alertBox) alertBox.classList.add('hidden');
+            await persistData();
+            if (inventarioDescontado && prodItem) {
+                showToast(`Pedido guardado y descontado de ${prodItem.sku} (Quedan: ${prodItem.stock})`);
+            } else {
+                showToast('Pedido guardado correctamente');
+            }
+        };
+
+        window.updateEstadoPedido = async function(id, nuevoEstado) {
+            const p = window.essenzState.pedidos.find(x => x.id === id);
+            if (p) {
+                const estadoAnterior = p.estado;
+                p.estado = nuevoEstado;
+                let msgExtra = '';
+
+                // Cada vez que se marque como "Marcado", descontar automáticamente del inventario si aún no se había descontado
+                if (nuevoEstado === 'Marcado' && estadoAnterior !== 'Marcado' && !p.inventarioDescontado) {
+                    const prodItem = window.findInventarioMatch(p.producto);
+                    if (prodItem) {
+                        const cant = Number(p.cantidad) || 1;
+                        const antes = Number(prodItem.stock) || 0;
+                        prodItem.stock = Math.max(0, antes - cant);
+                        prodItem.fisico = Math.max(0, (Number(prodItem.fisico) || 0) - cant);
+                        p.inventarioDescontado = true;
+                        msgExtra = ` · Descontado de ${prodItem.sku} (Stock: ${prodItem.stock})`;
+                        if (antes < cant) {
+                            msgExtra = ` · ¡Alerta! ${prodItem.sku} tenía solo ${antes} unid. (Stock: 0)`;
                         }
                     }
-                    if (imported && (imported.pedidos || imported.inventario)) {
-                        window.essenzState = {
-                            pedidos: imported.pedidos || [],
-                            inventario: imported.inventario || [],
-                            gastos: imported.gastos || []
-                        };
-                        await persistData();
-                        showToast('Datos restaurados y sincronizados en la nube');
-                    } else {
-                        showToast('No se encontraron datos válidos en el archivo');
-                    }
-                } catch (err) {
-                    showToast('Error al leer el archivo seleccionado');
                 }
-            };
-            reader.readAsText(file);
-        };
 
-        function formatCOP(val) {
-            return '$' + (Number(val) || 0).toLocaleString('es-CO');
-        }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast-msg');
-            const tx = document.getElementById('toast-text');
-            if (!t || !tx) return;
-            tx.textContent = msg;
-            t.classList.remove('hidden');
-            setTimeout(() => t.classList.add('hidden'), 2800);
-        }
-
-        window.doEssenzLogin = function() {
-            var uInput = document.getElementById('login-username');
-            var pInput = document.getElementById('login-password');
-            var err = document.getElementById('login-error-msg');
-            var scr = document.getElementById('login-screen');
-            var mainApp = document.getElementById('main-app-container');
-
-            var u = uInput ? uInput.value.trim().toLowerCase() : '';
-            var p = pInput ? pInput.value.trim() : '';
-
-            if (u === 'gerencia' && p === 'Gohan2018*') {
-                try { sessionStorage.setItem('essenz_auth', '1'); } catch (e) {}
-                if (err) err.classList.add('hidden');
-                if (scr) scr.classList.add('hidden');
-                if (mainApp) mainApp.classList.remove('hidden');
-                window.renderAll();
-            } else {
-                if (err) err.classList.remove('hidden');
+                await persistData();
+                showToast('Estado actualizado a ' + nuevoEstado + msgExtra);
             }
         };
 
@@ -973,63 +1308,6 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                     }
                 }
             });
-        };
-
-        window.openPedidoModal = () => document.getElementById('modal-pedido').classList.remove('hidden');
-        window.openProductoModal = () => document.getElementById('modal-producto').classList.remove('hidden');
-        window.openGastoModal = () => document.getElementById('modal-gasto').classList.remove('hidden');
-        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
-
-        async function persistData() {
-            try {
-                localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState));
-            } catch (e) {}
-            if (typeof window.syncToFirebase === 'function') {
-                await window.syncToFirebase(window.essenzState);
-            }
-            window.renderAll();
-        }
-
-        window.savePedido = async function() {
-            const cliente = document.getElementById('ped-cliente').value.trim();
-            const contacto = document.getElementById('ped-contacto').value.trim();
-            const producto = document.getElementById('ped-producto').value.trim();
-            const cantidad = parseInt(document.getElementById('ped-cantidad').value) || 1;
-            const grabado = document.getElementById('ped-grabado').value.trim() || 'Sin grabado';
-            const total = parseFloat(document.getElementById('ped-total').value) || 0;
-            const abono = parseFloat(document.getElementById('ped-abono').value) || 0;
-            const estado = document.getElementById('ped-estado').value;
-
-            window.essenzState.pedidos.unshift({
-                id: 'PED-' + Date.now(),
-                fecha: new Date().toLocaleDateString('es-CO'),
-                cliente, contacto, producto, cantidad, grabado, total, abono, estado
-            });
-
-            // Descontar automáticamente del stock si existe la referencia
-            const prodItem = window.essenzState.inventario.find(i => i.nombre.toLowerCase() === producto.toLowerCase());
-            if (prodItem) {
-                prodItem.stock = Math.max(0, (Number(prodItem.stock) || 0) - cantidad);
-            }
-
-            window.closeModal('modal-pedido');
-            document.getElementById('ped-cliente').value = '';
-            document.getElementById('ped-contacto').value = '';
-            document.getElementById('ped-producto').value = '';
-            document.getElementById('ped-grabado').value = '';
-            document.getElementById('ped-total').value = '';
-            document.getElementById('ped-abono').value = '0';
-            await persistData();
-            showToast('Pedido guardado correctamente');
-        };
-
-        window.updateEstadoPedido = async function(id, nuevoEstado) {
-            const p = window.essenzState.pedidos.find(x => x.id === id);
-            if (p) {
-                p.estado = nuevoEstado;
-                await persistData();
-                showToast('Estado actualizado a ' + nuevoEstado);
-            }
         };
 
         window.deletePedido = async function(id) {
@@ -1216,11 +1494,30 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const genFilter = document.getElementById('filter-genero-inventario')?.value || 'TODOS';
             if (!tbody) return;
 
+            // Actualizar totales globales de existencias en inventario
+            const totalStockSistema = window.essenzState.inventario.reduce((acc, item) => acc + (Number(item.stock) || 0), 0);
+            const totalConteoFisico = window.essenzState.inventario.reduce((acc, item) => acc + (Number(item.fisico) || 0), 0);
+            const valorTotalInventario = window.essenzState.inventario.reduce((acc, item) => acc + ((Number(item.stock) || 0) * (Number(item.precio) || 0)), 0);
+            const diffGlobal = totalConteoFisico - totalStockSistema;
+
+            const elTotalEx = document.getElementById('inv-total-existencias');
+            const elTotalRef = document.getElementById('inv-total-referencias');
+            const elTotalFis = document.getElementById('inv-total-fisico');
+            const elTotalDiff = document.getElementById('inv-total-diferencia');
+            const elValorTotal = document.getElementById('inv-valor-total');
+
+            if (elTotalEx) elTotalEx.textContent = `${totalStockSistema.toLocaleString('es-CO')} unid.`;
+            if (elTotalRef) elTotalRef.textContent = `${window.essenzState.inventario.length} referencias activas`;
+            if (elTotalFis) elTotalFis.textContent = `${totalConteoFisico.toLocaleString('es-CO')} unid.`;
+            if (elTotalDiff) elTotalDiff.textContent = `Diferencia global: ${diffGlobal > 0 ? '+' + diffGlobal : diffGlobal} unid.`;
+            if (elValorTotal) elValorTotal.textContent = formatCOP(valorTotalInventario);
+
             if (datalist) {
                 datalist.innerHTML = window.essenzState.inventario.map((i, idx) => {
                     const sku = i.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'));
                     const gen = normalizeGeneroLabel(i.genero) || 'Unisex';
-                    return `<option value="${i.nombre}">[${sku} · ${gen}] ${i.nombre}</option>`;
+                    const disp = Number(i.stock) || 0;
+                    return `<option value="${i.nombre}">[${sku} · ${gen} · Stock: ${disp}] ${i.nombre}</option>`;
                 }).join('');
             }
 
@@ -1397,12 +1694,13 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const totalGastos = window.essenzState.gastos.reduce((acc, g) => acc + (Number(g.monto) || 0), 0);
             const utilidad = totalRecaudado - totalGastos;
 
-            document.getElementById('kpi-ventas').textContent = formatCOP(totalVentas);
-            document.getElementById('kpi-pedidos-count').textContent = `${pedidosFiltradosRep.length} pedidos registrados`;
-            document.getElementById('kpi-unidades').textContent = totalUnidades.toLocaleString('es-CO');
-            document.getElementById('kpi-cartera').textContent = formatCOP(totalCartera);
-            document.getElementById('kpi-gastos').textContent = formatCOP(totalGastos);
-            document.getElementById('kpi-utilidad').textContent = formatCOP(utilidad);
+            const setSafeText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setSafeText('kpi-ventas', formatCOP(totalVentas));
+            setSafeText('kpi-pedidos-count', `${pedidosFiltradosRep.length} pedidos registrados`);
+            setSafeText('kpi-unidades', totalUnidades.toLocaleString('es-CO'));
+            setSafeText('kpi-cartera', formatCOP(totalCartera));
+            setSafeText('kpi-gastos', formatCOP(totalGastos));
+            setSafeText('kpi-utilidad', formatCOP(utilidad));
 
             window.renderReportes(totalVentas, totalRecaudado, totalUnidades, pedidosFiltradosRep);
             window.renderPedidos();
@@ -1538,9 +1836,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             onSnapshot(stateDocRef, (snap) => {
                 if (snap.exists()) {
                     const cloudData = snap.data();
-                    const hasRealData = (cloudData.pedidos && cloudData.pedidos.length >= 209);
-                    const juliFixed = cloudData.pedidos && cloudData.pedidos.some(p => p.cliente === 'Juli Bernal Sindicato' && Number(p.cantidad) === 2 && Number(p.total) === 94000);
-                    if (hasRealData && juliFixed) {
+                    if (Array.isArray(cloudData.pedidos) && cloudData.pedidos.length > 0) {
                         window.essenzState = {
                             pedidos: cloudData.pedidos || [],
                             inventario: cloudData.inventario || [],
