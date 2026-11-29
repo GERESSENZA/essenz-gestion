@@ -169,9 +169,17 @@
                             <h2 class="text-base font-bold text-slate-900">Control de Inventario & Conteo Físico Real</h2>
                             <p class="text-xs text-slate-500">Compara el stock teórico contra tu conteo físico y ajusta diferencias.</p>
                         </div>
-                        <div class="relative flex-1 max-w-md sm:ml-auto">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input type="text" id="search-inventario" oninput="window.renderInventario()" placeholder="Buscar por código SKU o nombre de producto..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <div class="flex flex-1 max-w-lg sm:ml-auto gap-2">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="search-inventario" oninput="window.renderInventario()" placeholder="Buscar por SKU, nombre o género..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                            </div>
+                            <select id="filter-genero-inventario" onchange="window.renderInventario()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                                <option value="TODOS">Todos los géneros</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Femenino">Femenino</option>
+                                <option value="Unisex">Unisex</option>
+                            </select>
                         </div>
                     </div>
                     <button onclick="window.openProductoModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
@@ -186,6 +194,7 @@
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                     <th class="py-3.5 px-4">Código SKU</th>
                                     <th class="py-3.5 px-4">Producto / Envase</th>
+                                    <th class="py-3.5 px-4 text-center">Género</th>
                                     <th class="py-3.5 px-4 text-center">Stock Sistema</th>
                                     <th class="py-3.5 px-4 text-center">Conteo Físico</th>
                                     <th class="py-3.5 px-4 text-center">Diferencia</th>
@@ -428,7 +437,15 @@
                         <input type="text" id="prod-nombre" required placeholder="Ej. Frasco Luxury 50ml Dorado" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Género *</label>
+                        <select id="prod-genero" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium">
+                            <option value="Masculino">Masculino</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Unisex">Unisex</option>
+                        </select>
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Stock Inicial *</label>
                         <input type="number" id="prod-stock" value="0" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
@@ -734,7 +751,8 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 const referencia = (cols[1] || '').trim();
                 const cantidad = parseInt((cols[2] || '1').trim(), 10) || 1;
                 const nombre = (cols[3] || '').trim();
-                const genero = (cols[4] || 'Unisex').trim();
+                const rawGen = (cols[4] || '').trim().toLowerCase();
+                const genero = rawGen === 'masculino' ? 'Masculino' : (rawGen === 'femenino' ? 'Femenino' : (rawGen === 'unisex' ? 'Unisex' : 'Unisex'));
                 const presentacion = (cols[5] || '50 ml').trim();
                 const grabadoTexto = (cols[6] || '').trim();
                 const isMarcado = (cols[7] || '').trim().toLowerCase() === 'si';
@@ -779,6 +797,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                         id: 'PROD-' + (101 + refMap.size),
                         sku: `ESZ-${skuNum}`,
                         nombre: `${nombre} - ${referencia} (${presentacion})`,
+                        genero,
                         stock: 0,
                         fisico: 0,
                         precio: 47000
@@ -792,6 +811,53 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 gastos: []
             };
         }
+
+        function normalizeGeneroLabel(val) {
+            const g = (val || '').trim().toLowerCase();
+            if (g === 'masculino') return 'Masculino';
+            if (g === 'femenino') return 'Femenino';
+            if (g === 'unisex') return 'Unisex';
+            return '';
+        }
+
+        window.enriquecerInventarioConGenero = function(stateObj) {
+            if (!stateObj || !Array.isArray(stateObj.inventario)) return false;
+            const generoPorRef = new Map();
+            (stateObj.pedidos || []).forEach(p => {
+                const matchGen = (p.contacto || '').match(/^(masculino|femenino|unisex)\b/i);
+                const genNorm = matchGen ? normalizeGeneroLabel(matchGen[1]) : '';
+                if (genNorm && p.producto) {
+                    const refMatch = p.producto.match(/\(([^)]+)\)$/);
+                    const key = (refMatch ? refMatch[1] : p.producto).trim().toLowerCase();
+                    if (!generoPorRef.has(key)) generoPorRef.set(key, genNorm);
+                }
+            });
+
+            let changed = false;
+            stateObj.inventario.forEach((item, idx) => {
+                if (!item.sku) {
+                    item.sku = 'ESZ-' + String(idx + 1).padStart(3, '0');
+                    changed = true;
+                }
+                const currentGen = normalizeGeneroLabel(item.genero);
+                if (!currentGen) {
+                    const nombreLow = (item.nombre || '').toLowerCase();
+                    let foundGen = '';
+                    for (const [k, v] of generoPorRef.entries()) {
+                        if (nombreLow.includes(k)) {
+                            foundGen = v;
+                            break;
+                        }
+                    }
+                    item.genero = foundGen || 'Unisex';
+                    changed = true;
+                } else if (item.genero !== currentGen) {
+                    item.genero = currentGen;
+                    changed = true;
+                }
+            });
+            return changed;
+        };
 
         const INITIAL_ESSENZ_DATA = buildInitialEssenzData();
 
@@ -975,6 +1041,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         window.saveProducto = async function() {
             const skuRaw = (document.getElementById('prod-sku')?.value || '').trim().toUpperCase();
             const nombre = document.getElementById('prod-nombre').value.trim();
+            const genero = normalizeGeneroLabel(document.getElementById('prod-genero')?.value) || 'Unisex';
             const stock = parseInt(document.getElementById('prod-stock').value) || 0;
             const precio = parseFloat(document.getElementById('prod-precio').value) || 0;
             const autoSku = 'ESZ-' + String(window.essenzState.inventario.length + 1).padStart(3, '0');
@@ -983,6 +1050,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 id: 'PROD-' + Date.now(),
                 sku: skuRaw || autoSku,
                 nombre,
+                genero,
                 stock,
                 fisico: stock,
                 precio
@@ -991,10 +1059,20 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             window.closeModal('modal-producto');
             if (document.getElementById('prod-sku')) document.getElementById('prod-sku').value = '';
             document.getElementById('prod-nombre').value = '';
+            if (document.getElementById('prod-genero')) document.getElementById('prod-genero').value = 'Masculino';
             document.getElementById('prod-stock').value = '0';
             document.getElementById('prod-precio').value = '0';
             await persistData();
             showToast('Referencia agregada al inventario');
+        };
+
+        window.updateGeneroProducto = async function(id, nuevoGenero) {
+            const item = window.essenzState.inventario.find(x => x.id === id);
+            if (item) {
+                item.genero = normalizeGeneroLabel(nuevoGenero) || 'Unisex';
+                await persistData();
+                showToast('Género actualizado a ' + item.genero);
+            }
         };
 
         window.updateConteoFisico = async function(id, val) {
@@ -1135,27 +1213,38 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const tbody = document.getElementById('tbody-inventario');
             const datalist = document.getElementById('lista-productos-datalist');
             const q = (document.getElementById('search-inventario')?.value || '').toLowerCase().trim();
+            const genFilter = document.getElementById('filter-genero-inventario')?.value || 'TODOS';
             if (!tbody) return;
 
             if (datalist) {
                 datalist.innerHTML = window.essenzState.inventario.map((i, idx) => {
                     const sku = i.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'));
-                    return `<option value="${i.nombre}">[${sku}] ${i.nombre}</option>`;
+                    const gen = normalizeGeneroLabel(i.genero) || 'Unisex';
+                    return `<option value="${i.nombre}">[${sku} · ${gen}] ${i.nombre}</option>`;
                 }).join('');
             }
 
             const filteredInv = window.essenzState.inventario.filter((item, idx) => {
                 const sku = (item.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'))).toLowerCase();
-                return !q || sku.includes(q) || (item.nombre || '').toLowerCase().includes(q);
+                const gen = normalizeGeneroLabel(item.genero) || 'Unisex';
+                const matchText = !q || sku.includes(q) || (item.nombre || '').toLowerCase().includes(q) || gen.toLowerCase().includes(q);
+                const matchGen = genFilter === 'TODOS' || gen === genFilter;
+                return matchText && matchGen;
             });
 
             if (filteredInv.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No se encontraron referencias con ese criterio de búsqueda.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">No se encontraron referencias con ese criterio de búsqueda.</td></tr>';
                 return;
             }
 
             tbody.innerHTML = filteredInv.map((item, idx) => {
                 const sku = item.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'));
+                const gen = normalizeGeneroLabel(item.genero) || 'Unisex';
+                const genColors = {
+                    'Masculino': 'bg-sky-50 text-sky-700 border-sky-200',
+                    'Femenino': 'bg-rose-50 text-rose-700 border-rose-200',
+                    'Unisex': 'bg-violet-50 text-violet-700 border-violet-200'
+                };
                 const diff = (Number(item.fisico) || 0) - (Number(item.stock) || 0);
                 return `
                     <tr class="hover:bg-slate-50/80">
@@ -1163,6 +1252,13 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                             <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-800">${sku}</span>
                         </td>
                         <td class="py-3 px-4 font-bold text-slate-900">${item.nombre}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <select onchange="window.updateGeneroProducto('${item.id}', this.value)" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${genColors[gen] || genColors['Unisex']} cursor-pointer">
+                                <option value="Masculino" ${gen==='Masculino'?'selected':''}>Masculino</option>
+                                <option value="Femenino" ${gen==='Femenino'?'selected':''}>Femenino</option>
+                                <option value="Unisex" ${gen==='Unisex'?'selected':''}>Unisex</option>
+                            </select>
+                        </td>
                         <td class="py-3 px-4 text-center font-bold">${item.stock}</td>
                         <td class="py-3 px-4 text-center">
                             <input type="number" value="${item.fisico}" onchange="window.updateConteoFisico('${item.id}', this.value)" class="w-20 text-center py-1 px-2 border border-slate-300 rounded-lg font-bold text-slate-900">
@@ -1450,8 +1546,12 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                             inventario: cloudData.inventario || [],
                             gastos: cloudData.gastos || []
                         };
+                        const upgraded = window.enriquecerInventarioConGenero(window.essenzState);
                         try { localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState)); } catch (e) {}
                         window.renderAll();
+                        if (upgraded) {
+                            window.syncToFirebase(window.essenzState);
+                        }
                     } else {
                         window.syncToFirebase(window.essenzState);
                     }
