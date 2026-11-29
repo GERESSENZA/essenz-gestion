@@ -1,10 +1,38 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESSENZ GESTION | Plataforma Web en Línea</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-active { border-bottom: 2px solid #0f172a; color: #0f172a; font-weight: 700; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+    <!-- PANTALLA DE INICIO DE SESIÓN -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-7 sm:p-9">
+            <div class="text-center mb-7">
+                <div class="w-16 h-16 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <i class="fa-solid fa-crown text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">ESSENZ GESTION</h1>
+                <p class="text-xs font-medium text-slate-500 mt-1">Plataforma Operativa & Financiera en la Nube</p>
+            </div>
+
             <form id="login-form" onsubmit="event.preventDefault(); window.doEssenzLogin();" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Usuario *</label>
                     <div class="relative">
                         <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" id="login-username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Gerencia" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                        <input type="text" id="login-username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ingresa tu usuario" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
                     </div>
                 </div>
 
@@ -23,38 +51,1356 @@
                     Usuario o contraseña incorrectos. Verifica e intenta de nuevo.
                 </div>
 
-                <button type="button" id="btn-login-submit" onclick="window.doEssenzLogin()" class="w-full py-3.5 px-5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                <button type="submit" id="btn-login-submit" class="w-full py-3.5 px-5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-right-to-bracket text-amber-400"></i>
                     <span>Iniciar Sesión</span>
                 </button>
             </form>
+        </div>
+    </div>
 
-            <script>
-                window.doEssenzLogin = function() {
-                    var uInput = document.getElementById('login-username');
-                    var pInput = document.getElementById('login-password');
-                    var err = document.getElementById('login-error-msg');
-                    var scr = document.getElementById('login-screen');
-                    var u = uInput ? uInput.value.trim().toLowerCase() : '';
-                    var p = pInput ? pInput.value.trim() : '';
+    <!-- CONTENEDOR PRINCIPAL DEL SISTEMA -->
+    <div id="main-app-container" class="hidden min-h-screen flex flex-col">
+        <!-- BARRA SUPERIOR -->
+        <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center">
+                        <i class="fa-solid fa-crown text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">ESSENZ GESTION</h1>
+                        <p class="text-[11px] text-slate-400 mt-1">Control Operativo, Inventario & Cartera</p>
+                    </div>
+                </div>
 
-                    if (u === 'gerencia' && p === 'Gohan2018*') {
-                        window.__ESSENZ_LOGGED_IN__ = true;
-                        try { sessionStorage.setItem('essenz_gestion_auth_session', 'authenticated'); } catch(e) {}
-                        if (err) err.classList.add('hidden');
-                        if (scr) {
-                            scr.style.setProperty('display', 'none', 'important');
-                            scr.classList.add('hidden');
-                        }
-                        if (typeof window.initAppAfterLogin === 'function') {
-                            try { window.initAppAfterLogin(); } catch(e) {}
-                        }
+                <div class="flex items-center gap-2.5">
+                    <button onclick="window.exportarRespaldo()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition cursor-pointer flex items-center gap-1.5" title="Descargar copia de seguridad">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden md:inline">Respaldo</span>
+                    </button>
+                    <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer flex items-center gap-1.5" title="Cargar archivo o respaldo anterior">
+                        <i class="fa-solid fa-upload"></i>
+                        <span class="hidden md:inline">Importar</span>
+                        <input type="file" accept=".json,.html" onchange="window.importarDesdeArchivo(event)" class="hidden">
+                    </label>
+                    <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="cloud-status-text">Conectando Nube...</span>
+                    </span>
+                    <button onclick="window.logoutEssenz()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center gap-1.5" title="Cerrar Sesión">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- NAVEGACIÓN DE PESTAÑAS -->
+            <div class="bg-white text-slate-600 border-b border-slate-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto no-scrollbar gap-2 sm:gap-6">
+                    <button onclick="window.switchTab('pedidos')" id="tab-btn-pedidos" class="tab-active py-3.5 px-2 text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-box-open"></i> Pedidos & Despachos
+                    </button>
+                    <button onclick="window.switchTab('inventario')" id="tab-btn-inventario" class="py-3.5 px-2 text-xs sm:text-sm font-medium hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-cubes-stacked"></i> Inventario & Conteo Físico
+                    </button>
+                    <button onclick="window.switchTab('cartera')" id="tab-btn-cartera" class="py-3.5 px-2 text-xs sm:text-sm font-medium hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Clientes & Cartera
+                    </button>
+                    <button onclick="window.switchTab('gastos')" id="tab-btn-gastos" class="py-3.5 px-2 text-xs sm:text-sm font-medium hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-receipt"></i> Gastos & Utilidad
+                    </button>
+                    <button onclick="window.switchTab('reportes')" id="tab-btn-reportes" class="py-3.5 px-2 text-xs sm:text-sm font-medium hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-chart-pie"></i> Reportes & Indicadores
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+            <!-- SECCIÓN 1: PEDIDOS Y DESPACHOS -->
+            <section id="view-pedidos" class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex-1 flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-pedidos" oninput="window.renderPedidos()" placeholder="Buscar por cliente, referencia o ciudad..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        </div>
+                        <select id="filter-estado-pedido" onchange="window.renderPedidos()" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                            <option value="TODOS">Todos los estados</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Marcado">Marcado</option>
+                            <option value="Grabado">Grabado</option>
+                            <option value="Despachado">Despachado</option>
+                            <option value="Entregado">Entregado</option>
+                        </select>
+                    </div>
+                    <button onclick="window.openPedidoModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus text-amber-400"></i> Nuevo Pedido
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Fecha / Cliente</th>
+                                    <th class="py-3.5 px-4">Referencia & Cant.</th>
+                                    <th class="py-3.5 px-4">Grabado</th>
+                                    <th class="py-3.5 px-4">Total / Abono</th>
+                                    <th class="py-3.5 px-4">Estado</th>
+                                    <th class="py-3.5 px-4 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-pedidos" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: INVENTARIO Y CONTEO FÍSICO -->
+            <section id="view-inventario" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Control de Inventario & Conteo Físico Real</h2>
+                        <p class="text-xs text-slate-500">Compara el stock teórico contra tu conteo físico y ajusta diferencias.</p>
+                    </div>
+                    <button onclick="window.openProductoModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus text-amber-400"></i> Agregar Referencia
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Producto / Envase</th>
+                                    <th class="py-3.5 px-4 text-center">Stock Sistema</th>
+                                    <th class="py-3.5 px-4 text-center">Conteo Físico</th>
+                                    <th class="py-3.5 px-4 text-center">Diferencia</th>
+                                    <th class="py-3.5 px-4 text-right">Precio Unit.</th>
+                                    <th class="py-3.5 px-4 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-inventario" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: CLIENTES Y CARTERA -->
+            <section id="view-cartera" class="hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Cuentas por Cobrar & Historial de Clientes</h2>
+                        <p class="text-xs text-slate-500">Consolidado de deuda por cliente y detalle de saldos pendientes por pedido.</p>
+                    </div>
+                </div>
+
+                <!-- CONSOLIDADO TOTAL ADEUDADO POR CLIENTE -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-users-viewfinder text-amber-600"></i> Total Adeudado por Cliente
+                        </h3>
+                        <span id="cartera-clientes-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">0 clientes con saldo</span>
+                    </div>
+                    <div id="grid-deuda-por-cliente" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- DETALLE DE PEDIDOS CON SALDO PENDIENTE -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Cliente</th>
+                                    <th class="py-3.5 px-4">Pedido</th>
+                                    <th class="py-3.5 px-4">Total</th>
+                                    <th class="py-3.5 px-4">Abonado</th>
+                                    <th class="py-3.5 px-4">Saldo Pendiente</th>
+                                    <th class="py-3.5 px-4 text-right">Registrar Pago</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-cartera" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 4: GASTOS Y UTILIDAD -->
+            <section id="view-gastos" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Registro de Gastos Operativos</h2>
+                        <p class="text-xs text-slate-500">Insumos, esencias, envases, envíos y costos de operación.</p>
+                    </div>
+                    <button onclick="window.openGastoModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Registrar Gasto
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Fecha</th>
+                                    <th class="py-3.5 px-4">Categoría</th>
+                                    <th class="py-3.5 px-4">Descripción</th>
+                                    <th class="py-3.5 px-4 text-right">Monto</th>
+                                    <th class="py-3.5 px-4 text-right">Eliminar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-gastos" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 5: REPORTES & INDICADORES -->
+            <section id="view-reportes" class="hidden space-y-6">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Resumen Ejecutivo & Métricas Comerciales</h2>
+                        <p class="text-xs text-slate-500">Consolidado financiero, volumen de unidades vendidas y ranking de referencias.</p>
+                    </div>
+                </div>
+
+                <!-- KPIs FINANCIEROS Y DE VOLUMEN -->
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ventas Totales</p>
+                        <p id="kpi-ventas" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">$0</p>
+                        <p id="kpi-pedidos-count" class="text-xs text-slate-500 mt-1">0 pedidos registrados</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Unidades Vendidas</p>
+                        <p id="kpi-unidades" class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Frascos totales despachados/pedidos</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo por Cobrar</p>
+                        <p id="kpi-cartera" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-1">$0</p>
+                        <p class="text-xs text-slate-500 mt-1">Pendiente en cartera</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Gastos Operativos</p>
+                        <p id="kpi-gastos" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1">$0</p>
+                        <p class="text-xs text-slate-500 mt-1">Insumos y operación</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Utilidad Neta</p>
+                        <p id="kpi-utilidad" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">$0</p>
+                        <p class="text-xs text-slate-500 mt-1">Recaudado menos gastos</p>
+                    </div>
+                </div>
+
+                <!-- TOP 5 PRODUCTOS MÁS VENDIDOS -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-trophy text-amber-500"></i> Top 5 Productos Más Vendidos
+                                </h3>
+                                <p class="text-xs text-slate-500">Ranking calculado por cantidad de frascos vendidos</p>
+                            </div>
+                        </div>
+                        <div id="top-5-productos-list" class="space-y-3.5"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-simple text-indigo-600"></i> Resumen de Recaudo & Cumplimiento
+                            </h3>
+                            <p class="text-xs text-slate-500 mb-4">Estado actual de cartera y entregas</p>
+                            <div id="resumen-operativo-cards" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL NUEVO PEDIDO -->
+    <div id="modal-pedido" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 p-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">Registrar Pedido</h3>
+                <button onclick="window.closeModal('modal-pedido')" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); window.savePedido();" class="space-y-3.5 mt-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nombre Cliente *</label>
+                        <input type="text" id="ped-cliente" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono / Ciudad</label>
+                        <input type="text" id="ped-contacto" placeholder="Ej. 3001234567 - Bogotá" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Producto / Referencia *</label>
+                        <input type="text" id="ped-producto" list="lista-productos-datalist" required placeholder="Ej. Frasco Ámbar 100ml" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <datalist id="lista-productos-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Cantidad *</label>
+                        <input type="number" id="ped-cantidad" value="1" min="1" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Personalización / Texto Grabado</label>
+                    <input type="text" id="ped-grabado" placeholder="Ej. Iniciales M&A o Sin grabado" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Valor Total ($) *</label>
+                        <input type="number" id="ped-total" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Abono Inicial ($)</label>
+                        <input type="number" id="ped-abono" value="0" min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Estado</label>
+                        <select id="ped-estado" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Marcado">Marcado</option>
+                            <option value="Grabado">Grabado</option>
+                            <option value="Despachado">Despachado</option>
+                            <option value="Entregado">Entregado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="window.closeModal('modal-pedido')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">Guardar Pedido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NUEVO PRODUCTO INVENTARIO -->
+    <div id="modal-producto" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">Nueva Referencia de Inventario</h3>
+                <button onclick="window.closeModal('modal-producto')" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); window.saveProducto();" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre / Referencia *</label>
+                    <input type="text" id="prod-nombre" required placeholder="Ej. Frasco Luxury 50ml Dorado" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Stock Inicial *</label>
+                        <input type="number" id="prod-stock" value="0" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Precio Venta ($) *</label>
+                        <input type="number" id="prod-precio" value="0" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="window.closeModal('modal-producto')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">Guardar Referencia</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NUEVO GASTO -->
+    <div id="modal-gasto" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">Registrar Gasto</h3>
+                <button onclick="window.closeModal('modal-gasto')" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); window.saveGasto();" class="space-y-3.5 mt-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Categoría *</label>
+                    <select id="gasto-cat" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <option value="Insumos y Envases">Insumos y Envases</option>
+                        <option value="Esencias y Materia Prima">Esencias y Materia Prima</option>
+                        <option value="Grabado y Personalización">Grabado y Personalización</option>
+                        <option value="Envíos y Mensajería">Envíos y Mensajería</option>
+                        <option value="Publicidad y Otros">Publicidad y Otros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Descripción *</label>
+                    <input type="text" id="gasto-desc" required placeholder="Ej. Compra 100 atomizadores dorados" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Monto ($) *</label>
+                    <input type="number" id="gasto-monto" min="1" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="window.closeModal('modal-gasto')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">Guardar Gasto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ABONO CARTERA -->
+    <div id="modal-abono" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">Registrar Abono</h3>
+                <button onclick="window.closeModal('modal-abono')" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); window.confirmarAbono();" class="space-y-3.5 mt-4">
+                <input type="hidden" id="abono-pedido-id">
+                <p id="abono-cliente-info" class="text-xs font-semibold text-slate-600"></p>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Valor del Abono ($) *</label>
+                    <input type="number" id="abono-valor" min="1" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="window.closeModal('modal-abono')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Aplicar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN -->
+    <div id="toast-msg" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs font-semibold flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text">Guardado</span>
+    </div>
+
+    <!-- LÓGICA DE AUTENTICACIÓN Y DATOS -->
+    <script>
+        const RAW_ESSENZ_TSV = `Fecha Pedido	Referencia	Cantidad	Nombre	Genero	Presentación	Personalizado	Personalizado?	Cliente	Entregado	valor	Pago
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Luis RH	si	Luis Rojas	si	$        45.000	si
+NA	Inspiración de Toy Boy (Moschino)	1	Toy Boy	Masculino	50 ml	Luis RH	si	Luis Rojas	si	$        45.000	si
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Zamary Robles + corazon	SI	Zamary Robles	si	$        47.000	si
+NA	Inspiración de Eclaire	1	Eclaire	Femenino	50 ml	Zamy + corona	si	Zamary Robles	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Tumay + caballo	SI	Zamary Robles	si	$        47.000	si
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Zary & Zyan + corona	SI	Zamary Robles	si	$        47.000	si
+NA	Inspiración de 212 VIP	1	212 VIP	Femenino	50 ml	Lola R	si	Ana Dolores Reuto	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Lola R	si	Ana Dolores Reuto	si	$        47.000	si
+NA	Inspiración de La Vida es Bella	1	La vida es bella	Femenino	50 ml	Lolita	si	Ana Dolores Reuto	si	$        47.000	si
+NA	Inspiración de Toy Boy (Moschino)	1	Sauvage	Masculino	50 ml	Dario R	si	Dario Robles	si	$        47.000	no
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Paola V	si	Paola Villate	SI	$        47.000	si
+NA	Inspiración de Phamton Paco Rabbane	1	Phantom	Masculino	50 ml	Samy	si	Yineth Blandon	si	$        47.000	si
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Maria T	si	Maria Teresa Perez	si	$        47.000	si
+NA	Inspiración de Born in Roma (Valentino)	2	Valentino Uomo Born in Roma	Masculino	50 ml	Carlos V	si	Carlos Valera	SI	$        94.000	si
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Diana	si	Diana Gimnasio Yulian	si	$        47.000	si
+NA	Inspiración de Amber Oud Gold (Al Haramain)	1	Amber Oud Gold	Unisex	50 ml	Evelin C	si	Evelin Cortes	si	$        47.000	si
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Samy	SI	Yineth Blandon	si	$        47.000	si
+NA	Inspiración de Sorbetto Rosso (Escada)	1	Sorbetto	Femenino	50 ml	Yineth B	SI	Yineth Blandon	si	$        47.000	si
+NA	Inspiración de Mandarin Sky (Armaf)	1	Mandarin Sky	Masculino	50 ml	Manuel M.	SI	Manuel Moya	si	$        47.000	si
+NA	Inspiración de Taj sunset	1	Taj Sunset	Femenino	50 ml	Shari + corazon	si	Shary	si	$        47.000	si
+NA	Inspiración de Heiress Paris Hilton	1	Heiress Paris Hilton	Femenino	50 ml	Fanny + Corazon	si	Shary	si	$        47.000	si
+NA	Inspiración de Sorbetto Rosso (Escada)	1	Sorbetto	Femenino	50 ml	Shari + corazon	si	Shary	si	$        47.000	si
+NA	Inspiración de Legend Montblanc	1	Montblanc Legend	Masculino	50 ml	Harold.	si	Shary	si	$        47.000	si
+NA	Inspiración de Amber Oud Gold (Al Haramain)	1	Amber Oud Gold	Unisex	50 ml	Jose L.	si	Andrea Catalina Benavidez	si	$        47.000	si
+NA	Inspiración de Arabians Tonka	1	Arabians Tonka	Unisex	50 ml	Jose L.	si	Andrea Catalina Benavidez	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Lau	SI	Laura Roa	si	$        47.000	si
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	JAIME	si	Jaime Cafam	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	VERO	si	Jaime Cafam	si	$        47.000	si
+NA	Inspiración de Bad (Diesel)	1	Diésel Bad	Masculino	50 ml	CRIS E	SI	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	DIEGO V	SI	Carlos Valera	si	$        47.000	si
+NA	Inspiración de 9 PM (Afnan)	1	9:00 p.m.	Masculino	50 ml	Mario S.	SI	Mario Sarmiento	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	DEISIBETH L.	si	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Arabians Tonka	1	Arabians Tonka	Unisex	50 ml	Andrea G.	SI	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Yimmy G.	SI	Carlos Valera	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Jefferson	SI	Jefferson Moreno	SI	$        47.000	SI
+NA	Inspiración de Amber Oud Gold (Al Haramain)	1	Amber Oud Gold	Unisex	50 ml	Maye	si	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Bharara King	1	King Bharara	Masculino	50 ml	J David	SI	Carlos Valera	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Carvajal	si	Juan Carvajal	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Michel Angel	si	Juan Carvajal	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Juan Ma	SI	Juan aPRENDIZ uNIVERSITARIO	si	$        47.000	si
+NA	Inspiración de Mandarin Sky (Armaf)	1	Mandarin Sky	Masculino	50 ml	Marcada por error	SI	Yulian Robles	si	$        47.000	si
+NA	Inspiración de TOY 2	1	Toy 2	Femenino	50 ml	Diana	si	Diana Gimnasio Yulian	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Fabian	si	Fabian Sobrino Jeffer	si	$        47.000	si
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Natalia M	si	Fabian Sobrino Jeffer	si	$        47.000	si
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Mirian F.	SI	Mirian Fernandez	si	$        47.000	si
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Silvia	SI	Paola Villate	SI	$        47.000	si
+NA	Inspiración de Light Blue (D&G)	1	Light Blue	Femenino	50 ml	Teffy	SI	Paola Villate	SI	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Menchis	si	Paola Villate	SI	$        47.000	si
+NA	Inspiración de Amber Oud Gold (Al Haramain)	1	Amber Oud Gold	Unisex	50 ml	Gerard	si	Paola Villate	SI	$        47.000	si
+NA	Inspiración de Amber Oud Gold (Al Haramain)	1	Amber Oud Gold	Unisex	50 ml	Alex	si	Paola Villate	SI	$        47.000	si
+NA	Inspiración de Light Blue (D&G)	1	Light Blue	Femenino	50 ml	Tatty N.G	si	Luis Rojas	si	$        45.000	si
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Isa	si	Isabel Gonzalez	si	$        47.000	si
+NA	Inspiración de Sorbetto Rosso (Escada)	1	Sorbetto	Femenino	50 ml	Cami	si	Isabel Gonzalez	si	$        47.000	si
+NA	Inspiración de 9 PM (Afnan)	1	9:00 p.m.	Masculino	50 ml	Rafael	si	Rafael electrico calle 93	si	$        47.000	si
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Juan P.	SI	Juan Zapata	si	$        47.000	si
+NA	Inspiración de Sorbetto Rosso (Escada)	1	Sorbetto	Femenino	50 ml	Yadi	si	Yadira Urrego	si	$        46.000	si
+NA	Inspiración de Amber Oud Gold (Al Haramain)	1	Amber Oud Gold	Unisex	50 ml	Yadi	SI	Yadira Urrego	si	$        46.000	si
+NA	Inspiración de Sorbetto Rosso (Escada)	1	Sorbetto	Femenino	50 ml	Ninita	si	Ana Dolores Reuto	no	$        47.000	si
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Alejo L	SI	Alejandro Lopez	NO	$        47.000	si
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Alejo L	si	Alejandro Lopez	si	$        47.000	si
+NA	Inspiración de Toy Boy (Moschino)	1	Toy Boy	Masculino	50 ml	Oscar G	SI	Oscar Gutierrez	si	$        47.000	si
+NA	Inspiración de 9 PM (Afnan)	1	9:00 p.m.	Masculino	50 ml	Oscar G	si	Oscar Gutierrez	si	$        47.000	si
+NA	Inspiración de Bad (Diesel)	1	Diésel Bad	Masculino	50 ml	Oscar G	SI	Oscar Gutierrez	si	$        47.000	si
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Tati	si	Oscar Gutierrez	si	$        47.000	si
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Tati	si	Oscar Gutierrez	si	$        47.000	si
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Tía Yani	SI	Oscar Gutierrez	si	$        47.000	si
+NA	Inspiración de 9 PM (Afnan)	1	9:00 p.m.	Masculino	50 ml	Edward B	si	Edward Barbosa	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Monica B	SI	Edward Barbosa	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	CAMBEROS	SI	Pilar Camberos	si	$        47.000	si
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Pili pili	SI	Pilar Camberos	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Santy	SI	Paola Esterilizacion calle 93	SI	$        47.000	SI
+NA	Inspiración de Light Blue (D&G)	1	Light Blue	Femenino	50 ml	Carol G	si	Carolina gIRALDO	si	$        47.000	SI
+NA	Inspiración de Toy Boy (Moschino)	1	Toy Boy	Masculino	50 ml	Miguel Angel	si	Carolina gIRALDO	si	$        47.000	SI
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Yulian R	si	Yulian Robles	si	$                       -	no
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Pokemon	si	Jose Giraldo (tio caro)	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Joseth M. #15	SI	Juan Carvajal	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	HELEN C	SI	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Karin	si	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Unisex	50 ml	Vanessa	si	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Carolina V	SI	Carlos Valera	si	$        47.000	si
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Daniel	SI	Jaime Cafam	si	$        47.000	si
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Luis N	SI	Jaime Cafam	si	$        47.000	si
+NA	Inspiración de Asad (Lattafa)	1	ASAD	Masculino	50 ml	Caperita	si	William Capera Inhouse Floresta	SI	$        47.000	SI
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Karito+corazon	si	Carolina Ahumada Floresta	si	$        47.000	no
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	La de la Inge + corazon	si	Evelin Cortes	SI	$        47.000	no
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Karen+ Corazon	si	Karen Cobos Curso	si	$        47.000	no
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Chofi+ corazon	si	Paola Cirugia Calle 93	SI	$        47.000	SI
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Martha	si	Martha Ramirez Cirugia santa barbara	SI	$        47.000	SI
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Guevara	si	Paula Vargas Chaza	si	$        47.000	si
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Pau	si	Paula Vargas Chaza	si	$        47.000	si
+NA	Inspiración de CK ONE	1	CK ONE	Masculino	50 ml	Junior el mas lindo	si	Junior Villarreal Gym	si	$        47.000	si
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Mari + corazon	si	Mariana Mreno Cafam	si	$        47.000	si
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Juan Sebastián	si	Juan Sebastian Inspecciones y Cons	si	$        47.000	si
+NA	Inspiración de Asad (Lattafa)	1	ASAD	Masculino	50 ml	Papasito rico	si	Fredy TECNICO CALLE 93	SI	$        47.000	SI
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Amor + corazon	SI	Claudia Tilaguy esterilizacion calle 93	si	$        47.000	si
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Tilaguy	si	Claudia Tilaguy esterilizacion calle 93	si	$        47.000	si
+NA	Inspiración de Eclaire	1	Eclaire	Femenino	50 ml	Evelin C	si	Evelin Cortes	SI	$        47.000	no
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Mona + corazon	si	Pilar Camberos	SI	$        47.000	SI
+NA	Inspiración de Asad (Lattafa)	1	ASAD	Masculino	50 ml	Antonio	si	Juan Camilo Paez acomeq 48	si	$        47.000	si
+NA	Inspiración de Toy Boy (Moschino)	1	Toy Boy	Masculino	50 ml	Sin personalizado	si	Jenny Catalina	si	$        47.000	si
+NA	Inspiración de Nautica Voyage	1	Nautica Voyage	Masculino	50 ml	Sin personalizado	si	Jenny Catalina	si	$        47.000	si
+NA	Inspiración de Light Blue (D&G)	1	Light Blue	Femenino	50 ml	Cata #Haciendo que suceda	si	Jenny Catalina	si	$        47.000	si
+NA	Inspiración de Delina	1	Delina	Femenino	50 ml	Tienes flow te amo	si	Junior Villarreal Gym	si	$        47.000	abonó 20.000
+NA	Inspiración de Asad (Lattafa)	3	ASAD	Masculino	50 ml	Corporativo	si	Karina Fontanar	si	$     141.000	no
+NA	Inspiración de Sauvage	4	Sauvage	Masculino	50 ml	Corporativo	si	Karina Fontanar	si	$     188.000	no
+NA	Inspiración de Mandarin Sky (Armaf)	2	Mandarin Sky	Masculino	50 ml	Corporativo	SI	Karina Fontanar	si	$        94.000	no
+NA	Inspiración de 212 VIP Black (CH)	4	212 VIP Black	Masculino	50 ml	Corporativo	si	Karina Fontanar	si	$     188.000	no
+NA	Inspiración de Eclaire	1	Eclaire	Femenino	50 ml	Corporativo	si	Karina Fontanar	si	$        47.000	no
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Corporativo	si	Karina Fontanar	si	$        47.000	no
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Amor Mordio	si	Carolina Ahumada	SI	$        47.000	SI
+NA	Inspiración de Arabians Tonka	1	Arabians Tonka	Unisex	50 ml	Ana	si	Luis Rojas	si	$        47.000	si
+NA	Inspiración de Nautica Voyage	1	Nautica Voyage	Masculino	50 ml	Diego T	SI	Andrea Catalina Benavidez	SI	$        47.000	si
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Diego T	SI	Andrea Catalina Benavidez	SI	$        47.000	si
+NA	Inspiración Tom ford Azurra	1	Tom Ford Azurra	Masculino	50 ml	Sebitas	SI	Sebastian Rojas	si	$        47.000	si
+NA	Inspiración de invictus	1	Invictus	Masculino	50 ml	Chiki R	SI	Joha Rodriguez	si	$        47.000	si
+NA	Inspiración de Good Girl tacon rosado	1	Good Girl Blush	Femenino	50 ml	Joha R	si	Joha Rodriguez	si	$        47.000	no
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Joha Rodrigú	si	Joha Rodriguez	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Pal desorden	si	Camila Petrobras	si	$        47.000	SI
+NA	Inspiración de 9 PM (Afnan)	1	9:00 p.m.			P´al desorden	si	Arvey Rodriguez	si	$        47.000	si
+NA	Inspiración de Sorbetto Rosso (Escada)	1	Sorbetto	Femenino	50 ml	Cami + corazon	si	Camila Petrobras	si	$        47.000	no
+NA	Inspiración de Arabians Tonka	1	Arabians Tonka	Unisex	50 ml	Adri+ corona	si	Adriana empanadas petrobras	si	$        47.000	si
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	La del Inge	si	Jaider Pastrana local Sika	si	$        47.000	si
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	El Inge N° 1	si	Jaider Pastrana local Sika	si	$        47.000	si
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	La reina+ corona	si	Arvey Rodriguez	si	$        47.000	si
+NA	Inspiración de Eternity	1	Eternity	Masculino		Oso	si	Paola Villate	si	$        47.000	si
+NA	Inspiración de Eternity	1	Eternity	Femenino		Gina V + coRAZON	si	Paola Villate	si	$        47.000	si
+NA	Inspiración de TOY 2	1	Toy 2	Femenino	50 ml	Lore+ corazon	si	Diana Gimnasio Yulian	si	$        47.000	si
+NA	Inspiración de TOY 2	1	Toy 2	Femenino	50 ml	Pao+ corazon berenjena	si	Diana Gimnasio Yulian	si	$        47.000	si
+NA	Inspiración de Toy Boy (Moschino)	1	Toy Boy	Masculino	50 ml	Fabian+ escudo millos	si	Fabian Sobrino Jeffer	si	$        45.000	no
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Liyi+corazon	SI	Liyi Bolaños	SI	$        47.000	si
+NA	Inspiración Hugo BOSS Cantimplora	1	Hugo Boss Cantimplra	masculino	50 ml	Charly+escudo santafe	si	Yineth Blandon	si	$        47.000	no
+NA	Inspiración de 360° Perry Ellis	1	360° Perry Ellis	Femenino	50 ml	Blandon + sol	si	Yineth Blandon	si	$        47.000	no
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Charles del V. +Corazon	SI	Maria Teresa Perez	si	$        47.000	si
+NA	Inspiración de Club de Nuit Intense	1	Club de Nuit Intense	Masculino	50 ml	H. Felipe Del V. Te amo hijo + crazon	SI	Maria Teresa Perez	si	$        47.000	si
+NA	Inspiración de Club de Nuit Intense	1	Club de Nuit Intense	Masculino	50 ml	Carlos A. Del V. Te amo hijo + corazon	SI	Maria Teresa Perez	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	My Presi + sol	si	Maria Teresa Perez	si	$        47.000	si
+NA	Inspiración de 360° Perry Ellis	1	360° Perry Ellis	Femenino	50 ml	Sandra + Yin Yang	si	Sandra Mrales Sindicato	si	$        47.000	no
+NA	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	Para la Reina+corona	si	Juli Bernal Sindicato	si	$        47.000	no
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Para la Princesa Hermosa+ sol	si	Juli Bernal Sindicato	si	$        47.000	no
+NA	Inspiración de Lacoste Red	2	Lacoste Red	Masculino	50 ml	Los amores de mamá + medalla	si	Juli Bernal Sindicato	si	$        94.000	no
+NA	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Para el amor de mi vida + corazon	SI	Juli Bernal Sindicato	si	$        47.000	no
+NA	Inspiración de La Vida es Bella	1	La vida es bella	Femenino	50 ml	Que tu esencia inspire+ mariposa	si	Juli Bernal Sindicato	si	$        47.000	no
+NA	Inspiración Paris Hilton	1	Paris Hilton	Femenino	50 ml	Yeraldin + corazon	si	Yeraldin central de esterilización calle 93	SI	$        47.000	SI
+NA	Inspiración de Ralph Lauren	1	Ralph Lauren	Femenino	50 ml	corazon + susana+ corazon	SI	Mario Sarmiento	si	$        47.000	no
+NA	Inspiración de Omnia Crystalline	1	Omnia Crystalline	Femenino	50 ml	Nata + sol	si	Natalia Cortes	si	$        47.000	si
+NA	Inspiración de Sauvage	1	Sauvage	Masculino	50 ml	Felipe	si	Stephanie Sanchez	si	$        47.000	si
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Hannah + corazon+Dios Te Bendiga	si	Maria Teresa Perez	si	$        47.000	si
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Jenny + corazon + Dios te Bendiga	si	Maria Teresa Perez	si	$        47.000	si
+NA	Inspiración de Fantasy Britney Spears	2	Fantasy	Femenino	50 ml	Nini + logo medicina	si	Nini hermana wilmer	si	$        90.000	si
+NA	Inspiración de 360° Perry Ellis	2	360° Perry Ellis	Femenino	50 ml	Mirtha + Corazon	si	Mirta Gutierrez	si	$        90.000	si
+NA	Inspiración de 360° Perry Ellis	1	360° Perry Ellis	Femenino	50 ml	Sandra + Corazon	si	SandraLozada	si	$        45.000	si
+NA	Inspiración de 360° Perry Ellis	1	360° Perry Ellis	Femenino	50 ml	Milena + sol	si	SandraLozada	si	$        45.000	si
+NA	Inspiración de 212 Men	1	212 Men	masculino	50 ml	Chato Gutierrez + cara toro	si	Chato Gutierrez	si	$        47.000	si
+NA	Inspiración de Lapidus	1	Lapidus	masculino	50 ml	Chato Gutierrez + cara caballo	si	Chato Gutierrez	si	$        47.000	si
+NA	Inspiración de Light Blue (D&G)	1	Light Blue	Femenino	50 ml	La de la Inge + corazon	si	Liyi Bolaños	si	$        47.000	no
+NA	Inspiración de Club de Nuit Intense	1	Club de Nuit Intense	Femenino	50 ml	Mi Costeño	si	Liyi Bolaños	si	$        47.000	no
+NA	Inspiración de Bharara King	1	King Bharara	Masculino	50 ml	La del QF	SI	Sebastian Rojas	si	$        47.000	NO
+NA	Inspiración de Jean Paul Gautier Fe male	1	Fe male JPG	Masculino	50 ml	El baja Calzon	SI	Sebastian Rojas	si	$        47.000	NO
+NA	Inspiración de 9 PM (Afnan)	1	9:00 p.m.	Masculino	50 ml	Moisés V.	si	Moises Valdés	si	$        47.000	SI
+NA	Inspiración de ASAD Elixir	1	ASAD E	Masculino	50 ml	Moisés V.	si	Moises Valdés	SI	$        47.000	SI
+NA	Inspiración de Lacoste Red	1	Lacoste Red	Masculino	50 ml	Pio + medalla # 1	si	Pio Gimnasio Yulian	si	$        47.000	SI
+NA	Inspiración de Bad (Diesel)	1	Diésel Bad	Masculino	50 ml	Pio+ emogi trotando	SI	Pio Gimnasio Yulian	si	$        47.000	SI
+NA	Inspiración de Lapidus	1	Lapidus	Masculino	50 ml	Pio Coach	si	Pio Gimnasio Yulian	si	$        47.000	SI
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Luz + corona	si	Luz Gimnasio Yulian	SI	$        47.000	SI
+NA	Inspiración de Club de Nuit Intense	1	Club de Nuit Intense	masculino	50 ml	Ian + corona	si	Luz Gimnasio Yulian	SI	$        47.000	SI
+NA	Inspiración Odyssey Aqua Edition	1	Odyssey Aqua	masculino	50 ml	Richar + escudo millos	si	Stiven Buitrago Fumicol	si	$        47.000	no
+NA	Inspiración de Omnia Coral (Bvlgari)	1	Omnia Coral	Femenino	50 ml	Paola	si	Felipe Stephi	si	$        47.000	si
+NA	Inspiración de Omnia Crystalline	1	Omnia Crystalline	Femenino	50 ml	Angelica	si	Felipe Stephi	si	$        47.000	si
+NA	Inspiración de Loewe Solo	1	Loewe	Masculino	50 ml	Floppy + Feliz Cumpleaños	si	Monica Gimnasio	si	$        47.000	si
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Andre + corazon	si	Andrea Petrobras	si	$        47.000	no
+NA	Inspiración de Bad (Diesel)	1	Diésel Bad	Masculino	50 ml	Amor de mi vida	si	Andrea Petrobras	si	$        47.000	no
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Madrina Julie+enfermera	si	Alejandro cuñado Joha	no	$        47.000	no
+NA	Inspiración de Camra Cagua	1	Camra Cagua	Masculino	50 ml	Padrino Eddie + bicicleta	no	Alejandro cuñado Joha	no	$        47.000	no
+NA	Inspiración de lacoste Red	1	Lacoste REd	Masculino	50 ml	Juan k+escudo barcelona	SI	Alejandro cuñado Joha	no	$        47.000	no
+NA	Inspiración de Mandarin Sky (Armaf)	1	Mandarin Sky	Masculino	50 ml	Santi+escudo real madrid	SI	Alejandro cuñado Joha	no	$        47.000	no
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	Tu la Parce + bicicleta	si	Pio Gimnasio Yulian	si	$        47.000	no
+NA	Inspiración de Club de Nuit Intense	1	Club de Nuit Intense	Masculino	50 ml	Christian Guerrero	SI	Christian Guerrero	si	$        47.000	si
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Christian Guerrero	SI	Christian Guerrero	si	$        47.000	si
+NA	Inspiración de 360° Perry Ellis	1	360° Perry Ellis	Femenino	50 ml	Mi Reina + corona	si	Laura Roa	si	$        47.000	no
+NA	Inspiración de Yara (Lattafa)	1	Yara	Femenino	50 ml	Lau+ mariposa	si	Laura Roa	si	$        47.000	no
+NA	Inspiración de Good Girl (Carolina Herrera)	1	Good Girl	Femenino	50 ml	La futura mamá+corazon	si	Evelin Cortes	si	$        47.000	no
+NA	Inspiración de Eclaire	1	Eclaire	Femenino	50 ml	corazon+soy la mejor+corazon	si	Evelin Cortes	si	$        47.000	no
+NA	Inspiración de Versace EROS	1	Eros	Masculino	50 ml	Ardila	no	Tomatico	no	$        44.000	si
+NA	Inspiración de Arabians Tonka	1	Arabians Tonka	Unisex	50 ml	La Nena	no	Milton	no	$        47.000	no
+NA	Inspiración de Odyssey Bahamas	1	Odyssey Bahamas	Masculino	50 ml	Xavier + Corona+la porcelana nunca la de plastico	no	Milton	no	$        47.000	no
+NA	Inspiración de Omnia Crystalline	1	Omnia Crystalline	Femenino	50 ml	La reina + corona	si	Milton	no	$        47.000	no
+NA	Inspiración de Bleu de Chanel	1	Bleu	Masculino	50 ml	Xavier	no	Milton	no	$        47.000	no
+NA	Inspiración de Taj sunset	1	Taj Sunset	Femenino	50 ml	Amor Mío	si	Joha Rodriguez	no	$        47.000	no
+NA	Inspiración de Bad (Diesel)	1	Diésel Bad	masculino	50 ml	Luis RH	si	Luis Rojas	si	$        47.000	si
+NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 ml	Obando + Down Town barberia	si	Luis Miguel barberia	si	$        47.000	si
+NA	Inspiración de One Millon	1	One Millon	Masculino	50 ml	Fredy + Loro	no	Zamary Robles	no	$        47.000	no
+NA	Inspiración de One Millon	1	One Millon	Masculino	50 ml	Ricardo + casco	no	Zamary Robles	no	$        47.000	no
+NA	Inspiración de Born in Roma (Valentino)	1	Valentino Uomo Born in Roma	Masculino	50 ml	Fredy + gallo	no	Zamary Robles	no	$        47.000	no
+NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 ml	Cami + avion	no	Yineth Blandon	no	$        47.000	no
+24/06/26	Inspiración de Arabians Tonka	1	Arabians Tonka	unisex	50 ml	Fredy + gallo	no	Zamary Robles	no	$        47.000	no
+24/06/26	Inspiración de Can Can Paris Hilton	1	Can Can	Femenino	50 ml	Zaray + corazón+ 14 años	no	Zamary Robles	no	$        47.000	no
+24/06/26	Inspiración de Olympea Paco Rabbane	1	Olympea	Femenino	50 ml	Mirtha + Corazon	no	Zamary Robles	no	$        47.000	no
+24/06/26	Inspiración de Invictus Victory	1	Invictus Victory	Masculino	50 ml	Wilmer + caballo	no	Zamary Robles	no	$        47.000	no
+24/06/26	Inspiración de Invictus Intense	1	Invictus Intense	Masculino	50 ml	Pablo + caballo	no	Zamary Robles	no	$        47.000	no
+24/06/26	Inspiración de Sauvage	1	Sauvage	Masculino	50 ml	Rey + toro	no	Zamary Robles	no	$        47.000	no
+25/11/26	Inspiración de Omnia Coral (Bvlgari)	1	Onmnia Coral	Femenino	50 ml	Kate+corazon	si	Mirian Fernandez	si	$        47.000	si
+25/11/26	Inspiración de Yum Pistachio Gelato (Kayali)	1	Yum Yum	Femenino	50 ml	JEN+Berenjena	si	Diana Gimnasio Yulian	si	$        47.000	no
+26/11/16	Inspiración de Sauvage	1	Sauvage	Masculino	50 ml	Alejo+corazon	si	Mirian Fernandez	si	$        47.000	si
+26/11/16	Inspiración de Issey Miyake	1	Issey Miyake	Masculino	50 ml	FAO	NO	Fao Gimnasio Yulian	no	$        47.000	no
+26/11/16	Inspiración de Issey Miyake	1	Issey Miyake	Masculino	50 ml	Caballo	si	Paula Vargas Chaza	si	$        47.000	no
+26/11/16	Inspiración de Taj sunset	1	Taj Sunset	Femenino	50 ml	Cami+girasol	no	Camila gimnasio Yulian	no	$        47.000	no
+26/11/16	Inspiración de paris Hilton	1	Paris Hilton	Femenino	50 ml	NANI+berenjena	si	Diana Gimnasio Yulian	no	$        47.000	no
+26/11/16	Inspiración de 212 VIP Black (CH)	1	212 VIP Black	Masculino	50 ml	Leymartin+corazon	no	Carlos Valera	no	$        44.000	no
+26/11/16	Inspiración de Light Blue (D&G)	1	Light Blue	Masculino	50 ml	Princesa Vico	si	Paola Villate	SI	$        47.000	SI`;
+
+        function buildInitialEssenzData() {
+            const lines = RAW_ESSENZ_TSV.trim().split('\n').slice(1);
+            const pedidos = [];
+            const refMap = new Map();
+
+            lines.forEach((line, idx) => {
+                const cols = line.split('\t');
+                if (cols.length < 12) return;
+                const fechaRaw = (cols[0] || '').trim();
+                const fecha = (!fechaRaw || fechaRaw.toUpperCase() === 'NA') ? 'Sin fecha' : fechaRaw;
+                const referencia = (cols[1] || '').trim();
+                const cantidad = parseInt((cols[2] || '1').trim(), 10) || 1;
+                const nombre = (cols[3] || '').trim();
+                const genero = (cols[4] || 'Unisex').trim();
+                const presentacion = (cols[5] || '50 ml').trim();
+                const grabadoTexto = (cols[6] || '').trim();
+                const isMarcado = (cols[7] || '').trim().toLowerCase() === 'si';
+                const cliente = (cols[8] || '').trim();
+                const isEntregado = (cols[9] || '').trim().toLowerCase() === 'si';
+                const valorStr = (cols[10] || '0').replace(/[^0-9]/g, '');
+                const total = valorStr ? parseInt(valorStr, 10) : 0;
+                const pagoRaw = (cols[11] || '').trim().toLowerCase();
+
+                let abono = 0;
+                if (pagoRaw === 'si') {
+                    abono = total;
+                } else if (pagoRaw.includes('abon')) {
+                    const numAbono = pagoRaw.replace(/[^0-9]/g, '');
+                    abono = numAbono ? parseInt(numAbono, 10) : 0;
+                }
+
+                let estado = 'Pendiente';
+                if (isEntregado) {
+                    estado = 'Entregado';
+                } else if (isMarcado) {
+                    estado = 'Marcado';
+                }
+
+                const productoFull = `${nombre} (${referencia})`;
+                pedidos.push({
+                    id: 'PED-' + (1001 + idx),
+                    fecha,
+                    cliente,
+                    contacto: `${genero} · ${presentacion}`,
+                    producto: productoFull,
+                    cantidad,
+                    grabado: grabadoTexto || 'Sin grabado',
+                    total,
+                    abono,
+                    estado
+                });
+
+                if (referencia && !refMap.has(referencia)) {
+                    refMap.set(referencia, {
+                        id: 'PROD-' + (101 + refMap.size),
+                        nombre: `${nombre} - ${referencia} (${presentacion})`,
+                        stock: 0,
+                        fisico: 0,
+                        precio: 47000
+                    });
+                }
+            });
+
+            return {
+                pedidos,
+                inventario: Array.from(refMap.values()),
+                gastos: []
+            };
+        }
+
+        const INITIAL_ESSENZ_DATA = buildInitialEssenzData();
+
+        window.essenzState = JSON.parse(JSON.stringify(INITIAL_ESSENZ_DATA));
+
+        window.exportarRespaldo = function() {
+            const blob = new Blob([JSON.stringify(window.essenzState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'respaldo-essenz-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo descargado');
+        };
+
+        window.importarDesdeArchivo = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const text = e.target.result;
+                    let imported = null;
+                    if (file.name.endsWith('.json')) {
+                        imported = JSON.parse(text);
                     } else {
-                        if (err) {
-                            err.classList.remove('hidden');
-                            err.style.display = 'block';
+                        // Extraer datos si subes el archivo .html descargado anteriormente
+                        const match = text.match(/const\s+(?:INITIAL_ESSENZ_DATA|defaultData|initialData)\s*=\s*(\{[\s\S]*?\});/);
+                        if (match && match[1]) {
+                            imported = Function('"use strict";return (' + match[1] + ')')();
                         }
                     }
+                    if (imported && (imported.pedidos || imported.inventario)) {
+                        window.essenzState = {
+                            pedidos: imported.pedidos || [],
+                            inventario: imported.inventario || [],
+                            gastos: imported.gastos || []
+                        };
+                        await persistData();
+                        showToast('Datos restaurados y sincronizados en la nube');
+                    } else {
+                        showToast('No se encontraron datos válidos en el archivo');
+                    }
+                } catch (err) {
+                    showToast('Error al leer el archivo seleccionado');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        function formatCOP(val) {
+            return '$' + (Number(val) || 0).toLocaleString('es-CO');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast-msg');
+            const tx = document.getElementById('toast-text');
+            if (!t || !tx) return;
+            tx.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        window.doEssenzLogin = function() {
+            var uInput = document.getElementById('login-username');
+            var pInput = document.getElementById('login-password');
+            var err = document.getElementById('login-error-msg');
+            var scr = document.getElementById('login-screen');
+            var mainApp = document.getElementById('main-app-container');
+
+            var u = uInput ? uInput.value.trim().toLowerCase() : '';
+            var p = pInput ? pInput.value.trim() : '';
+
+            if (u === 'gerencia' && p === 'Gohan2018*') {
+                try { sessionStorage.setItem('essenz_auth', '1'); } catch (e) {}
+                if (err) err.classList.add('hidden');
+                if (scr) scr.classList.add('hidden');
+                if (mainApp) mainApp.classList.remove('hidden');
+                window.renderAll();
+            } else {
+                if (err) err.classList.remove('hidden');
+            }
+        };
+
+        window.logoutEssenz = function() {
+            try { sessionStorage.removeItem('essenz_auth'); } catch (e) {}
+            document.getElementById('main-app-container').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+        };
+
+        // Restaurar sesión si ya estaba abierta en esta pestaña
+        try {
+            if (sessionStorage.getItem('essenz_auth') === '1') {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-app-container').classList.remove('hidden');
+            }
+        } catch (e) {}
+
+        window.switchTab = function(tab) {
+            ['pedidos', 'inventario', 'cartera', 'gastos', 'reportes'].forEach(t => {
+                const viewEl = document.getElementById('view-' + t);
+                const btn = document.getElementById('tab-btn-' + t);
+                if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    if (t === tab) {
+                        btn.classList.add('tab-active');
+                        btn.classList.remove('font-medium');
+                    } else {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('font-medium');
+                    }
+                }
+            });
+        };
+
+        window.openPedidoModal = () => document.getElementById('modal-pedido').classList.remove('hidden');
+        window.openProductoModal = () => document.getElementById('modal-producto').classList.remove('hidden');
+        window.openGastoModal = () => document.getElementById('modal-gasto').classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        async function persistData() {
+            try {
+                localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState));
+            } catch (e) {}
+            if (typeof window.syncToFirebase === 'function') {
+                await window.syncToFirebase(window.essenzState);
+            }
+            window.renderAll();
+        }
+
+        window.savePedido = async function() {
+            const cliente = document.getElementById('ped-cliente').value.trim();
+            const contacto = document.getElementById('ped-contacto').value.trim();
+            const producto = document.getElementById('ped-producto').value.trim();
+            const cantidad = parseInt(document.getElementById('ped-cantidad').value) || 1;
+            const grabado = document.getElementById('ped-grabado').value.trim() || 'Sin grabado';
+            const total = parseFloat(document.getElementById('ped-total').value) || 0;
+            const abono = parseFloat(document.getElementById('ped-abono').value) || 0;
+            const estado = document.getElementById('ped-estado').value;
+
+            window.essenzState.pedidos.unshift({
+                id: 'PED-' + Date.now(),
+                fecha: new Date().toLocaleDateString('es-CO'),
+                cliente, contacto, producto, cantidad, grabado, total, abono, estado
+            });
+
+            // Descontar automáticamente del stock si existe la referencia
+            const prodItem = window.essenzState.inventario.find(i => i.nombre.toLowerCase() === producto.toLowerCase());
+            if (prodItem) {
+                prodItem.stock = Math.max(0, (Number(prodItem.stock) || 0) - cantidad);
+            }
+
+            window.closeModal('modal-pedido');
+            document.getElementById('ped-cliente').value = '';
+            document.getElementById('ped-contacto').value = '';
+            document.getElementById('ped-producto').value = '';
+            document.getElementById('ped-grabado').value = '';
+            document.getElementById('ped-total').value = '';
+            document.getElementById('ped-abono').value = '0';
+            await persistData();
+            showToast('Pedido guardado correctamente');
+        };
+
+        window.updateEstadoPedido = async function(id, nuevoEstado) {
+            const p = window.essenzState.pedidos.find(x => x.id === id);
+            if (p) {
+                p.estado = nuevoEstado;
+                await persistData();
+                showToast('Estado actualizado a ' + nuevoEstado);
+            }
+        };
+
+        window.deletePedido = async function(id) {
+            window.essenzState.pedidos = window.essenzState.pedidos.filter(x => x.id !== id);
+            await persistData();
+            showToast('Pedido eliminado');
+        };
+
+        window.saveProducto = async function() {
+            const nombre = document.getElementById('prod-nombre').value.trim();
+            const stock = parseInt(document.getElementById('prod-stock').value) || 0;
+            const precio = parseFloat(document.getElementById('prod-precio').value) || 0;
+
+            window.essenzState.inventario.push({
+                id: 'PROD-' + Date.now(),
+                nombre,
+                stock,
+                fisico: stock,
+                precio
+            });
+
+            window.closeModal('modal-producto');
+            document.getElementById('prod-nombre').value = '';
+            document.getElementById('prod-stock').value = '0';
+            document.getElementById('prod-precio').value = '0';
+            await persistData();
+            showToast('Referencia agregada al inventario');
+        };
+
+        window.updateConteoFisico = async function(id, val) {
+            const item = window.essenzState.inventario.find(x => x.id === id);
+            if (item) {
+                item.fisico = parseInt(val) || 0;
+                await persistData();
+            }
+        };
+
+        window.ajustarStockAlFisico = async function(id) {
+            const item = window.essenzState.inventario.find(x => x.id === id);
+            if (item) {
+                item.stock = item.fisico;
+                await persistData();
+                showToast('Stock ajustado al conteo físico');
+            }
+        };
+
+        window.deleteProducto = async function(id) {
+            window.essenzState.inventario = window.essenzState.inventario.filter(x => x.id !== id);
+            await persistData();
+            showToast('Referencia eliminada');
+        };
+
+        window.openAbonoModal = function(id) {
+            const p = window.essenzState.pedidos.find(x => x.id === id);
+            if (!p) return;
+            const saldo = Math.max(0, (Number(p.total) || 0) - (Number(p.abono) || 0));
+            document.getElementById('abono-pedido-id').value = id;
+            document.getElementById('abono-cliente-info').textContent = `Cliente: ${p.cliente} | Saldo pendiente: ${formatCOP(saldo)}`;
+            document.getElementById('abono-valor').value = saldo;
+            document.getElementById('modal-abono').classList.remove('hidden');
+        };
+
+        window.confirmarAbono = async function() {
+            const id = document.getElementById('abono-pedido-id').value;
+            const val = parseFloat(document.getElementById('abono-valor').value) || 0;
+            const p = window.essenzState.pedidos.find(x => x.id === id);
+            if (p && val > 0) {
+                p.abono = (Number(p.abono) || 0) + val;
+                window.closeModal('modal-abono');
+                await persistData();
+                showToast('Abono registrado en cartera');
+            }
+        };
+
+        window.saveGasto = async function() {
+            const categoria = document.getElementById('gasto-cat').value;
+            const descripcion = document.getElementById('gasto-desc').value.trim();
+            const monto = parseFloat(document.getElementById('gasto-monto').value) || 0;
+
+            window.essenzState.gastos.unshift({
+                id: 'GAS-' + Date.now(),
+                fecha: new Date().toLocaleDateString('es-CO'),
+                categoria,
+                descripcion,
+                monto
+            });
+
+            window.closeModal('modal-gasto');
+            document.getElementById('gasto-desc').value = '';
+            document.getElementById('gasto-monto').value = '';
+            await persistData();
+            showToast('Gasto registrado');
+        };
+
+        window.deleteGasto = async function(id) {
+            window.essenzState.gastos = window.essenzState.gastos.filter(x => x.id !== id);
+            await persistData();
+            showToast('Gasto eliminado');
+        };
+
+        window.renderPedidos = function() {
+            const q = (document.getElementById('search-pedidos')?.value || '').toLowerCase();
+            const est = document.getElementById('filter-estado-pedido')?.value || 'TODOS';
+            const tbody = document.getElementById('tbody-pedidos');
+            if (!tbody) return;
+
+            const filtered = window.essenzState.pedidos.filter(p => {
+                const matchText = (p.cliente + ' ' + p.producto + ' ' + p.contacto).toLowerCase().includes(q);
+                const matchEst = est === 'TODOS' || p.estado === est;
+                return matchText && matchEst;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">No hay pedidos registrados aún.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const saldo = Math.max(0, (Number(p.total) || 0) - (Number(p.abono) || 0));
+                const badgeColors = {
+                    'Pendiente': 'bg-slate-100 text-slate-700 border-slate-200',
+                    'Marcado': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                    'Grabado': 'bg-amber-50 text-amber-700 border-amber-200',
+                    'Despachado': 'bg-sky-50 text-sky-700 border-sky-200',
+                    'Entregado': 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 };
-            </script>
-<!-- ... existing code ... -->
+                const selectStyle = badgeColors[p.estado] || 'bg-white text-slate-800 border-slate-200';
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-900">${p.cliente}</p>
+                            <p class="text-[11px] text-slate-400">${p.fecha} · ${p.contacto || 'Sin contacto'}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="font-semibold text-slate-800">${p.producto}</span>
+                            <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">x${p.cantidad}</span>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${p.grabado}</td>
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-900">${formatCOP(p.total)}</p>
+                            <p class="text-[11px] ${saldo > 0 ? 'text-amber-600 font-semibold' : 'text-emerald-600'}">
+                                ${saldo > 0 ? 'Debe: ' + formatCOP(saldo) : 'Pagado 100%'}
+                            </p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <select onchange="window.updateEstadoPedido('${p.id}', this.value)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectStyle} cursor-pointer">
+                                <option value="Pendiente" ${p.estado==='Pendiente'?'selected':''}>Pendiente</option>
+                                <option value="Marcado" ${p.estado==='Marcado'?'selected':''}>Marcado</option>
+                                <option value="Grabado" ${(p.estado==='Grabado'||p.estado==='En Grabado')?'selected':''}>Grabado</option>
+                                <option value="Despachado" ${p.estado==='Despachado'?'selected':''}>Despachado</option>
+                                <option value="Entregado" ${p.estado==='Entregado'?'selected':''}>Entregado</option>
+                            </select>
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            ${p.estado !== 'Marcado' ? `<button onclick="window.updateEstadoPedido('${p.id}', 'Marcado')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer" title="Marcar pedido">Marcado</button>` : ''}
+                            ${p.estado !== 'Entregado' ? `<button onclick="window.updateEstadoPedido('${p.id}', 'Entregado')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer" title="Finalizar como entregado">Entregado</button>` : ''}
+                            <button onclick="window.deletePedido('${p.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 cursor-pointer" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.renderInventario = function() {
+            const tbody = document.getElementById('tbody-inventario');
+            const datalist = document.getElementById('lista-productos-datalist');
+            if (!tbody) return;
+
+            if (datalist) {
+                datalist.innerHTML = window.essenzState.inventario.map(i => `<option value="${i.nombre}">`).join('');
+            }
+
+            if (window.essenzState.inventario.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Agrega tus referencias para controlar inventario y conteo físico.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = window.essenzState.inventario.map(item => {
+                const diff = (Number(item.fisico) || 0) - (Number(item.stock) || 0);
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4 font-bold text-slate-900">${item.nombre}</td>
+                        <td class="py-3 px-4 text-center font-bold">${item.stock}</td>
+                        <td class="py-3 px-4 text-center">
+                            <input type="number" value="${item.fisico}" onchange="window.updateConteoFisico('${item.id}', this.value)" class="w-20 text-center py-1 px-2 border border-slate-300 rounded-lg font-bold text-slate-900">
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${diff === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                                ${diff > 0 ? '+' + diff : diff}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-semibold">${formatCOP(item.precio)}</td>
+                        <td class="py-3 px-4 text-right space-x-2">
+                            ${diff !== 0 ? `<button onclick="window.ajustarStockAlFisico('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold cursor-pointer">Ajustar</button>` : ''}
+                            <button onclick="window.deleteProducto('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.renderCartera = function() {
+            const tbody = document.getElementById('tbody-cartera');
+            const gridClientes = document.getElementById('grid-deuda-por-cliente');
+            const badgeClientes = document.getElementById('cartera-clientes-count');
+            if (!tbody) return;
+            const conSaldo = window.essenzState.pedidos.filter(p => (Number(p.total) || 0) > (Number(p.abono) || 0));
+
+            if (gridClientes) {
+                const deudaMap = new Map();
+                conSaldo.forEach(p => {
+                    const key = (p.cliente || 'Cliente sin nombre').trim();
+                    const saldo = (Number(p.total) || 0) - (Number(p.abono) || 0);
+                    const unid = Number(p.cantidad) || 1;
+                    if (!deudaMap.has(key)) {
+                        deudaMap.set(key, { cliente: key, saldoTotal: 0, pedidosCount: 0, unidadesCount: 0 });
+                    }
+                    const item = deudaMap.get(key);
+                    item.saldoTotal += saldo;
+                    item.pedidosCount += 1;
+                    item.unidadesCount += unid;
+                });
+
+                const clientesDeuda = Array.from(deudaMap.values()).sort((a, b) => b.saldoTotal - a.saldoTotal);
+                if (badgeClientes) {
+                    badgeClientes.textContent = `${clientesDeuda.length} cliente${clientesDeuda.length === 1 ? '' : 's'} con saldo`;
+                }
+
+                if (clientesDeuda.length === 0) {
+                    gridClientes.innerHTML = '<p class="col-span-full text-xs text-emerald-600 font-semibold py-2">Ningún cliente tiene saldo pendiente.</p>';
+                } else {
+                    gridClientes.innerHTML = clientesDeuda.map(c => `
+                        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${c.cliente}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${c.pedidosCount} pedido${c.pedidosCount === 1 ? '' : 's'} · ${c.unidadesCount} frasco${c.unidadesCount === 1 ? '' : 's'}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-[10px] font-bold uppercase text-amber-700">Total Adeudado</p>
+                                <p class="text-sm sm:text-base font-extrabold text-amber-700">${formatCOP(c.saldoTotal)}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (conSaldo.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-emerald-600 font-semibold">¡Excelente! No hay saldos pendientes por cobrar.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = conSaldo.map(p => {
+                const saldo = (Number(p.total) || 0) - (Number(p.abono) || 0);
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-900">${p.cliente}</p>
+                            <p class="text-[11px] text-slate-400">${p.contacto || ''}</p>
+                        </td>
+                        <td class="py-3 px-4 text-xs">${p.producto} (x${p.cantidad})</td>
+                        <td class="py-3 px-4 font-semibold">${formatCOP(p.total)}</td>
+                        <td class="py-3 px-4 text-emerald-600 font-semibold">${formatCOP(p.abono)}</td>
+                        <td class="py-3 px-4 font-extrabold text-amber-600">${formatCOP(saldo)}</td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="window.openAbonoModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                                + Abonar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.renderGastos = function() {
+            const tbody = document.getElementById('tbody-gastos');
+            if (!tbody) return;
+
+            if (window.essenzState.gastos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">No hay gastos registrados.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = window.essenzState.gastos.map(g => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-3 px-4 text-xs text-slate-500">${g.fecha}</td>
+                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${g.categoria}</span></td>
+                    <td class="py-3 px-4 font-medium text-slate-900">${g.descripcion}</td>
+                    <td class="py-3 px-4 text-right font-bold text-rose-600">${formatCOP(g.monto)}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="window.deleteGasto('${g.id}')" class="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+
+        window.renderAll = function() {
+            const totalVentas = window.essenzState.pedidos.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
+            const totalUnidades = window.essenzState.pedidos.reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+            const totalRecaudado = window.essenzState.pedidos.reduce((acc, p) => acc + (Number(p.abono) || 0), 0);
+            const totalCartera = Math.max(0, totalVentas - totalRecaudado);
+            const totalGastos = window.essenzState.gastos.reduce((acc, g) => acc + (Number(g.monto) || 0), 0);
+            const utilidad = totalRecaudado - totalGastos;
+
+            document.getElementById('kpi-ventas').textContent = formatCOP(totalVentas);
+            document.getElementById('kpi-pedidos-count').textContent = `${window.essenzState.pedidos.length} pedidos registrados`;
+            document.getElementById('kpi-unidades').textContent = totalUnidades.toLocaleString('es-CO');
+            document.getElementById('kpi-cartera').textContent = formatCOP(totalCartera);
+            document.getElementById('kpi-gastos').textContent = formatCOP(totalGastos);
+            document.getElementById('kpi-utilidad').textContent = formatCOP(utilidad);
+
+            window.renderReportes(totalVentas, totalRecaudado, totalUnidades);
+            window.renderPedidos();
+            window.renderInventario();
+            window.renderCartera();
+            window.renderGastos();
+        };
+
+        window.renderReportes = function(totalVentas, totalRecaudado, totalUnidades) {
+            const topContainer = document.getElementById('top-5-productos-list');
+            const summaryContainer = document.getElementById('resumen-operativo-cards');
+            if (!topContainer) return;
+
+            const conteoMap = new Map();
+            window.essenzState.pedidos.forEach(p => {
+                const key = (p.producto || 'Sin referencia').trim();
+                const cant = Number(p.cantidad) || 1;
+                const val = Number(p.total) || 0;
+                if (!conteoMap.has(key)) {
+                    conteoMap.set(key, { nombre: key, unidades: 0, ingresos: 0 });
+                }
+                const entry = conteoMap.get(key);
+                entry.unidades += cant;
+                entry.ingresos += val;
+            });
+
+            const top5 = Array.from(conteoMap.values())
+                .sort((a, b) => b.unidades - a.unidades)
+                .slice(0, 5);
+
+            const maxUnidades = top5.length > 0 ? top5[0].unidades : 1;
+
+            if (top5.length === 0) {
+                topContainer.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No hay ventas registradas para calcular el Top 5.</p>';
+            } else {
+                topContainer.innerHTML = top5.map((item, idx) => {
+                    const pct = Math.round((item.unidades / maxUnidades) * 100);
+                    const share = totalUnidades > 0 ? ((item.unidades / totalUnidades) * 100).toFixed(1) : 0;
+                    const medalColors = [
+                        'bg-amber-400 text-slate-950',
+                        'bg-slate-300 text-slate-900',
+                        'bg-amber-700 text-white',
+                        'bg-slate-100 text-slate-700',
+                        'bg-slate-100 text-slate-700'
+                    ];
+                    return `
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-6 h-6 rounded-lg ${medalColors[idx]} text-xs font-extrabold flex items-center justify-center shrink-0">#${idx + 1}</span>
+                                    <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${item.nombre}</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-xs sm:text-sm font-extrabold text-indigo-600">${item.unidades} unid.</span>
+                                    <span class="text-[11px] text-slate-400 ml-1">(${share}%)</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-slate-900 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1.5 text-right">Facturado: <span class="font-bold text-slate-700">${formatCOP(item.ingresos)}</span></p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (summaryContainer) {
+                const entregados = window.essenzState.pedidos.filter(p => p.estado === 'Entregado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+                const marcados = window.essenzState.pedidos.filter(p => p.estado === 'Marcado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+                const pendientes = window.essenzState.pedidos.filter(p => p.estado === 'Pendiente').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+                const pctRecaudo = totalVentas > 0 ? Math.round((totalRecaudado / totalVentas) * 100) : 0;
+
+                summaryContainer.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                        <p class="text-[11px] font-bold uppercase text-emerald-700">Total Recaudado Efectivo</p>
+                        <p class="text-lg font-extrabold text-emerald-800 mt-0.5">${formatCOP(totalRecaudado)} <span class="text-xs font-semibold">(${pctRecaudo}%)</span></p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">Unidades Entregadas</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${entregados} frascos</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">Unidades Marcadas</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${marcados} frascos</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">Unidades Pendientes</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${pendientes} frascos</span>
+                    </div>
+                `;
+            }
+        };
+
+        window.renderAll();
+    </script>
+
+    <!-- CONEXIÓN FIRESTORE EN LA NUBE (essenz-gestion) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDstPOhLFIXnfiP_jygUvzbNXoBWvaSUxs",
+            authDomain: "essenz-gestion.firebaseapp.com",
+            projectId: "essenz-gestion",
+            storageBucket: "essenz-gestion.firebasestorage.app",
+            messagingSenderId: "882518384250",
+            appId: "1:882518384250:web:740042077e73fa74df65c3"
+        };
+
+        const statusText = document.getElementById('cloud-status-text');
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const stateDocRef = doc(db, "essenz_empresa", "estado_general");
+
+            window.syncToFirebase = async function(data) {
+                try {
+                    await setDoc(stateDocRef, {
+                        pedidos: data.pedidos || [],
+                        inventario: data.inventario || [],
+                        gastos: data.gastos || [],
+                        updatedAt: new Date().toISOString()
+                    });
+                    if (statusText) statusText.textContent = "Nube Sincronizada";
+                } catch (err) {
+                    if (statusText) statusText.textContent = "Guardado Local";
+                }
+            };
+
+            onSnapshot(stateDocRef, (snap) => {
+                if (snap.exists()) {
+                    const cloudData = snap.data();
+                    const hasRealData = (cloudData.pedidos && cloudData.pedidos.length >= 209);
+                    const juliFixed = cloudData.pedidos && cloudData.pedidos.some(p => p.cliente === 'Juli Bernal Sindicato' && Number(p.cantidad) === 2 && Number(p.total) === 94000);
+                    if (hasRealData && juliFixed) {
+                        window.essenzState = {
+                            pedidos: cloudData.pedidos || [],
+                            inventario: cloudData.inventario || [],
+                            gastos: cloudData.gastos || []
+                        };
+                        try { localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState)); } catch (e) {}
+                        window.renderAll();
+                    } else {
+                        window.syncToFirebase(window.essenzState);
+                    }
+                } else {
+                    window.syncToFirebase(window.essenzState);
+                }
+                if (statusText) statusText.textContent = "Nube Sincronizada";
+            }, () => {
+                if (statusText) statusText.textContent = "Modo Local Activo";
+            });
+        } catch (e) {
+            if (statusText) statusText.textContent = "Modo Local Activo";
+        }
+    </script>
+</body>
+</html>
