@@ -857,18 +857,41 @@
             { user: 'Gerencia', pass: 'Gohan2018*' }
         ];
 
-        function checkSessionAuth() {
-            const isAuth = sessionStorage.getItem(AUTH_SESSION_KEY) === 'authenticated';
+        function getSavedSession() {
+            try {
+                return sessionStorage.getItem(AUTH_SESSION_KEY) === 'authenticated';
+            } catch (e) {
+                return window.__ESSENZ_LOGGED_IN__ === true;
+            }
+        }
+
+        function setSavedSession(val) {
+            window.__ESSENZ_LOGGED_IN__ = val;
+            try {
+                if (val) {
+                    sessionStorage.setItem(AUTH_SESSION_KEY, 'authenticated');
+                } else {
+                    sessionStorage.removeItem(AUTH_SESSION_KEY);
+                }
+            } catch (e) {
+                // Fallback seguro en memoria si sessionStorage está restringido
+            }
+        }
+
+        window.checkSessionAuth = function() {
+            const isAuth = getSavedSession();
             const loginScreen = document.getElementById('login-screen');
             if (!loginScreen) return;
             if (isAuth) {
                 loginScreen.classList.add('hidden');
+                loginScreen.style.display = 'none';
             } else {
                 loginScreen.classList.remove('hidden');
+                loginScreen.style.display = 'flex';
             }
-        }
+        };
 
-        function togglePasswordVisibility() {
+        window.togglePasswordVisibility = function() {
             const passInput = document.getElementById('login-password');
             const eyeIcon = document.getElementById('login-eye-icon');
             if (!passInput || !eyeIcon) return;
@@ -879,37 +902,48 @@
                 passInput.type = 'password';
                 eyeIcon.className = 'fa-solid fa-eye text-sm';
             }
-        }
+        };
 
-        function handleLogin(event) {
+        window.handleLogin = function(event) {
             if (event) event.preventDefault();
             const userInput = (document.getElementById('login-username').value || '').trim().toLowerCase();
             const passInput = (document.getElementById('login-password').value || '').trim();
             const errorMsg = document.getElementById('login-error-msg');
+            const loginScreen = document.getElementById('login-screen');
 
             const isValid = VALID_USERS.some(u => u.user.toLowerCase() === userInput && u.pass === passInput);
             if (isValid) {
-                sessionStorage.setItem(AUTH_SESSION_KEY, 'authenticated');
-                errorMsg.classList.add('hidden');
-                document.getElementById('login-screen').classList.add('hidden');
+                setSavedSession(true);
+                if (errorMsg) errorMsg.classList.add('hidden');
+                if (loginScreen) {
+                    loginScreen.classList.add('hidden');
+                    loginScreen.style.display = 'none';
+                }
                 if (typeof showToast === 'function') {
                     showToast('Bienvenido a ESSENZ GESTION', 'success');
                 }
             } else {
-                errorMsg.classList.remove('hidden');
+                if (errorMsg) errorMsg.classList.remove('hidden');
             }
-        }
+        };
 
-        function logoutSession() {
-            sessionStorage.removeItem(AUTH_SESSION_KEY);
-            document.getElementById('login-username').value = '';
-            document.getElementById('login-password').value = '';
-            document.getElementById('login-error-msg').classList.add('hidden');
-            document.getElementById('login-screen').classList.remove('hidden');
-        }
+        window.logoutSession = function() {
+            setSavedSession(false);
+            const userField = document.getElementById('login-username');
+            const passField = document.getElementById('login-password');
+            const errorMsg = document.getElementById('login-error-msg');
+            const loginScreen = document.getElementById('login-screen');
+            if (userField) userField.value = '';
+            if (passField) passField.value = '';
+            if (errorMsg) errorMsg.classList.add('hidden');
+            if (loginScreen) {
+                loginScreen.classList.remove('hidden');
+                loginScreen.style.display = 'flex';
+            }
+        };
 
         // Verificar sesión al cargar la página
-        checkSessionAuth();
+        window.checkSessionAuth();
 
         const STORAGE_KEY = 'essenz_gestion_v15_data';
 // ... existing code ... -->
