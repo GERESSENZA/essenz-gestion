@@ -115,6 +115,10 @@
                     <button onclick="window.switchTab('inventario')" id="tab-btn-inventario" class="py-3.5 px-2 text-xs sm:text-sm font-medium hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
                         <i class="fa-solid fa-cubes-stacked"></i> Inventario & Conteo Físico
                     </button>
+                    <button onclick="window.switchTab('sugerido')" id="tab-btn-sugerido" class="py-3.5 px-2 text-xs sm:text-sm font-medium hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-truck-ramp-box text-amber-600"></i> Pedido Sugerido
+                        <span id="tab-sugerido-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">0</span>
+                    </button>
                     <button onclick="window.switchTab('cartera')" id="tab-btn-cartera" class="py-3.5 px-2 text-xs sm:text-sm font-medium hover:text-slate-900 whitespace-nowrap flex items-center gap-2 transition cursor-pointer">
                         <i class="fa-solid fa-hand-holding-dollar"></i> Clientes & Cartera
                     </button>
@@ -153,13 +157,16 @@
                     </button>
                 </div>
 
+                <!-- PANEL VISUAL DE DISPONIBILIDAD PARA PEDIDOS PENDIENTES -->
+                <div id="pendientes-stock-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                     <th class="py-3.5 px-4">Fecha / Cliente</th>
-                                    <th class="py-3.5 px-4">Referencia & Cant.</th>
+                                    <th class="py-3.5 px-4">Referencia & Stock</th>
                                     <th class="py-3.5 px-4">Grabado</th>
                                     <th class="py-3.5 px-4">Total / Abono</th>
                                     <th class="py-3.5 px-4">Estado</th>
@@ -208,6 +215,27 @@
                     </div>
                 </div>
 
+                <!-- ACCESO DIRECTO VISUAL AL PEDIDO SUGERIDO A PROVEEDOR -->
+                <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-truck-ramp-box text-base"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs sm:text-sm font-extrabold text-slate-900">Sugerido de Pedido a Proveedor listo: <span id="sugerido-total-badge" class="text-amber-800">0 unid.</span></p>
+                            <p class="text-xs text-slate-600">Visualiza el detalle por prioridad y descarga el Excel exclusivo para tu proveedor.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="window.switchTab('sugerido')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye text-amber-400"></i> Ver Pedido Sugerido
+                        </button>
+                        <button onclick="window.exportarSugeridoExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i> Excel Sugerido
+                        </button>
+                    </div>
+                </div>
+
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                     <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2.5">
                         <div class="relative flex-1">
@@ -242,6 +270,80 @@
                                 </tr>
                             </thead>
                             <tbody id="tbody-inventario" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN DEDICADA: PEDIDO SUGERIDO A PROVEEDOR (VISUAL + EXPORTABLE EXCEL) -->
+            <section id="view-sugerido" class="hidden space-y-5">
+                <!-- ENCABEZADO Y BOTÓN EXCEL DEDICADO -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-truck-ramp-box text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pedido Sugerido a Proveedor</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Calculado automáticamente cruzando tus <strong>pedidos pendientes por marcar</strong>, <strong>ausencia de stock</strong> y la rotación histórica de cada perfume.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+                            <label for="sugerido-stock-minimo" class="font-bold text-slate-600 whitespace-nowrap">Stock mínimo de seguridad:</label>
+                            <input type="number" id="sugerido-stock-minimo" value="2" min="0" max="50" onchange="window.renderSugeridoProveedor()" oninput="window.renderSugeridoProveedor()" class="w-14 text-center font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg py-1">
+                        </div>
+                        <button onclick="window.copiarSugeridoProveedor()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition cursor-pointer flex items-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> Copiar Lista
+                        </button>
+                        <button onclick="window.exportarSugeridoExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-file-excel text-sm"></i> Descargar Excel Pedido Sugerido
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TARJETAS VISUALES DE RESUMEN DEL PEDIDO SUGERIDO -->
+                <div id="sugerido-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                <!-- BUSCADOR Y FILTROS VISUALES DEL SUGERIDO -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-sugerido" oninput="window.renderSugeridoProveedor()" placeholder="Buscar en pedido sugerido por SKU, perfume o género..." class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                    <select id="filter-prioridad-sugerido" onchange="window.renderSugeridoProveedor()" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <option value="TODAS">Todas las prioridades</option>
+                        <option value="Urgente">Urgente (Con pedidos pendientes sin stock)</option>
+                        <option value="Alta">Alta (Agotado en 0 con rotación)</option>
+                        <option value="Media">Media (Reposición stock mínimo)</option>
+                    </select>
+                </div>
+
+                <!-- TARJETAS VISUALES DE REFERENCIAS A PEDIR -->
+                <div id="grid-sugerido-visual" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+                <!-- TABLA DETALLADA DEL PEDIDO SUGERIDO -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Detalle Completo del Pedido a Proveedor</h3>
+                        <button onclick="window.exportarSugeridoExcel()" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-download"></i> Exportar esta tabla a Excel (.xlsx)
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3 px-4">SKU / Referencia</th>
+                                    <th class="py-3 px-4 text-center">Género</th>
+                                    <th class="py-3 px-4 text-center">Stock Actual</th>
+                                    <th class="py-3 px-4 text-center">Pend. por Marcar</th>
+                                    <th class="py-3 px-4 text-center">Ventas Hist.</th>
+                                    <th class="py-3 px-4 text-center">Prioridad</th>
+                                    <th class="py-3 px-4 text-right">Sugerido Pedir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-sugerido-proveedor" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
                         </table>
                     </div>
                 </div>
@@ -935,6 +1037,286 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
 
         window.essenzState = JSON.parse(JSON.stringify(INITIAL_ESSENZ_DATA));
 
+        window.calcularSugeridoProveedor = function() {
+            const stockMinInput = document.getElementById('sugerido-stock-minimo');
+            const stockMinimoIdeal = Math.max(0, parseInt(stockMinInput ? stockMinInput.value : '2', 10) || 0);
+            const pedidos = window.essenzState.pedidos || [];
+            const inventario = window.essenzState.inventario || [];
+
+            const sugeridos = inventario.map((item, idx) => {
+                const sku = item.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'));
+                const stockActual = Number(item.stock) || 0;
+                let pendientesPorMarcar = 0;
+                let ventasHistoricas = 0;
+
+                pedidos.forEach(p => {
+                    const match = window.findInventarioMatch(p.producto);
+                    if (match && match.id === item.id) {
+                        const cant = Number(p.cantidad) || 1;
+                        ventasHistoricas += cant;
+                        if (p.estado === 'Pendiente') {
+                            pendientesPorMarcar += cant;
+                        }
+                    }
+                });
+
+                // Cálculo inteligente:
+                // 1) Cubrir pedidos pendientes por marcar que no alcanzan con el stock actual
+                // 2) Reponer stock mínimo de seguridad si tiene rotación histórica o está en 0
+                const rotacionFactor = ventasHistoricas >= 8 ? Math.ceil(stockMinimoIdeal * 1.5) : (ventasHistoricas > 0 ? stockMinimoIdeal : Math.min(1, stockMinimoIdeal));
+                const objetivoTotal = pendientesPorMarcar + rotacionFactor;
+                const cantidadSugerida = Math.max(0, objetivoTotal - stockActual);
+
+                let prioridad = 'Baja';
+                if (pendientesPorMarcar > stockActual) {
+                    prioridad = 'Urgente';
+                } else if (stockActual === 0 && ventasHistoricas > 0) {
+                    prioridad = 'Alta';
+                } else if (cantidadSugerida > 0) {
+                    prioridad = 'Media';
+                }
+
+                return {
+                    id: item.id,
+                    sku,
+                    nombre: item.nombre,
+                    genero: normalizeGeneroLabel(item.genero) || 'Unisex',
+                    stockActual,
+                    pendientesPorMarcar,
+                    ventasHistoricas,
+                    cantidadSugerida,
+                    prioridad
+                };
+            }).filter(x => x.cantidadSugerida > 0);
+
+            const ordenPrioridad = { 'Urgente': 1, 'Alta': 2, 'Media': 3, 'Baja': 4 };
+            sugeridos.sort((a, b) => {
+                if (ordenPrioridad[a.prioridad] !== ordenPrioridad[b.prioridad]) {
+                    return ordenPrioridad[a.prioridad] - ordenPrioridad[b.prioridad];
+                }
+                if (b.pendientesPorMarcar !== a.pendientesPorMarcar) {
+                    return b.pendientesPorMarcar - a.pendientesPorMarcar;
+                }
+                return b.ventasHistoricas - a.ventasHistoricas;
+            });
+
+            return sugeridos;
+        };
+
+        window.renderSugeridoProveedor = function() {
+            const tbody = document.getElementById('tbody-sugerido-proveedor');
+            const badge = document.getElementById('sugerido-total-badge');
+            const tabPill = document.getElementById('tab-sugerido-pill');
+            const kpiContainer = document.getElementById('sugerido-kpi-cards');
+            const gridVisual = document.getElementById('grid-sugerido-visual');
+
+            const listaCompleta = window.calcularSugeridoProveedor();
+            const totalUnidadesGlobal = listaCompleta.reduce((acc, item) => acc + item.cantidadSugerida, 0);
+            const urgentesCount = listaCompleta.filter(x => x.prioridad === 'Urgente').length;
+            const agotadasCount = listaCompleta.filter(x => x.stockActual === 0).length;
+
+            if (badge) {
+                badge.textContent = `${totalUnidadesGlobal} unid. en ${listaCompleta.length} ref.`;
+            }
+            if (tabPill) {
+                tabPill.textContent = totalUnidadesGlobal;
+            }
+
+            if (kpiContainer) {
+                kpiContainer.innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Unidades a Pedir</p>
+                            <p class="text-2xl font-extrabold text-slate-900 mt-1">${totalUnidadesGlobal} unid.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">En ${listaCompleta.length} referencias</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-boxes-packing text-lg"></i></div>
+                    </div>
+                    <div class="bg-rose-50/70 p-4 rounded-2xl border border-rose-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Prioridad Urgente</p>
+                            <p class="text-2xl font-extrabold text-rose-800 mt-1">${urgentesCount} ref.</p>
+                            <p class="text-xs text-rose-600 mt-0.5">Tienen pedidos pendientes sin stock</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center"><i class="fa-solid fa-fire text-lg"></i></div>
+                    </div>
+                    <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Referencias Agotadas (0)</p>
+                            <p class="text-2xl font-extrabold text-amber-800 mt-1">${agotadasCount} ref.</p>
+                            <p class="text-xs text-amber-700 mt-0.5">Sin existencias en bodega</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-battery-empty text-lg"></i></div>
+                    </div>
+                    <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Exportable Proveedor</p>
+                            <button onclick="window.exportarSugeridoExcel()" class="mt-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-excel"></i> Descargar .xlsx
+                            </button>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-file-arrow-down text-lg"></i></div>
+                    </div>
+                `;
+            }
+
+            const qSug = (document.getElementById('search-sugerido')?.value || '').toLowerCase().trim();
+            const prioFilter = document.getElementById('filter-prioridad-sugerido')?.value || 'TODAS';
+            const lista = listaCompleta.filter(item => {
+                const matchText = !qSug || (item.sku + ' ' + item.nombre + ' ' + item.genero).toLowerCase().includes(qSug);
+                const matchPrio = prioFilter === 'TODAS' || item.prioridad === prioFilter;
+                return matchText && matchPrio;
+            });
+
+            const prioColors = {
+                'Urgente': 'bg-rose-100 text-rose-800 border-rose-200',
+                'Alta': 'bg-amber-100 text-amber-800 border-amber-200',
+                'Media': 'bg-sky-100 text-sky-800 border-sky-200',
+                'Baja': 'bg-slate-100 text-slate-700 border-slate-200'
+            };
+
+            const cardBorderColors = {
+                'Urgente': 'border-rose-300 bg-rose-50/30',
+                'Alta': 'border-amber-300 bg-amber-50/30',
+                'Media': 'border-slate-200 bg-white',
+                'Baja': 'border-slate-200 bg-white'
+            };
+
+            if (gridVisual) {
+                if (lista.length === 0) {
+                    gridVisual.innerHTML = '<div class="col-span-full bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs sm:text-sm font-semibold text-emerald-700">No hay referencias pendientes por pedir con el filtro seleccionado.</div>';
+                } else {
+                    gridVisual.innerHTML = lista.slice(0, 18).map(item => `
+                        <div class="p-4 rounded-2xl border ${cardBorderColors[item.prioridad]} shadow-xs flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 mb-1">
+                                        <span class="font-mono font-bold text-[10px] px-2 py-0.5 rounded bg-slate-900 text-amber-300">${item.sku}</span>
+                                        <span class="text-[11px] font-semibold text-slate-500">${item.genero}</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm font-extrabold text-slate-900 line-clamp-2">${item.nombre}</p>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 ${prioColors[item.prioridad]}">${item.prioridad}</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/70 text-center">
+                                <div class="bg-white/80 rounded-lg p-1.5 border border-slate-100">
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">Stock</p>
+                                    <p class="text-xs font-extrabold ${item.stockActual === 0 ? 'text-rose-600' : 'text-slate-800'}">${item.stockActual}</p>
+                                </div>
+                                <div class="bg-white/80 rounded-lg p-1.5 border border-slate-100">
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase">Pendientes</p>
+                                    <p class="text-xs font-extrabold text-indigo-600">${item.pendientesPorMarcar}</p>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg p-1.5 text-white">
+                                    <p class="text-[10px] text-amber-300 font-bold uppercase">Pedir</p>
+                                    <p class="text-xs font-extrabold">+${item.cantidadSugerida}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (!tbody) return;
+
+            if (lista.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-emerald-700 font-semibold bg-emerald-50/40">¡Inventario al día! No tienes referencias pendientes por reponer con el filtro actual.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = lista.map(item => `
+                <tr class="hover:bg-amber-50/30">
+                    <td class="py-2.5 px-4">
+                        <span class="font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 mr-1.5">${item.sku}</span>
+                        <span class="font-bold text-slate-900">${item.nombre}</span>
+                    </td>
+                    <td class="py-2.5 px-4 text-center text-slate-600 font-medium">${item.genero}</td>
+                    <td class="py-2.5 px-4 text-center font-extrabold ${item.stockActual === 0 ? 'text-rose-600' : 'text-slate-800'}">${item.stockActual}</td>
+                    <td class="py-2.5 px-4 text-center">
+                        ${item.pendientesPorMarcar > 0
+                            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${item.pendientesPorMarcar} unid.</span>`
+                            : `<span class="text-slate-400">0</span>`}
+                    </td>
+                    <td class="py-2.5 px-4 text-center font-semibold text-slate-600">${item.ventasHistoricas}</td>
+                    <td class="py-2.5 px-4 text-center">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${prioColors[item.prioridad]}">${item.prioridad}</span>
+                    </td>
+                    <td class="py-2.5 px-4 text-right">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300 font-extrabold text-xs">+${item.cantidadSugerida} unid.</span>
+                    </td>
+                </tr>
+            `).join('');
+        };
+
+        window.exportarSugeridoExcel = function() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Cargando librería Excel, intenta en un segundo');
+                return;
+            }
+            const lista = window.calcularSugeridoProveedor();
+            const fechaHoy = new Date().toISOString().slice(0, 10);
+            const wb = XLSX.utils.book_new();
+
+            const rows = lista.map((s, idx) => ({
+                'N°': idx + 1,
+                'Código SKU': s.sku,
+                'Referencia / Fragancia': s.nombre,
+                'Género': s.genero,
+                'Stock Actual en Bodega': s.stockActual,
+                'Pedidos Pendientes por Marcar': s.pendientesPorMarcar,
+                'Demanda Histórica (Frascos)': s.ventasHistoricas,
+                'Prioridad': s.prioridad,
+                'Cantidad Sugerida a Pedir': s.cantidadSugerida
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{
+                'N°': 1,
+                'Código SKU': '-',
+                'Referencia / Fragancia': 'Inventario completo sin faltantes',
+                'Cantidad Sugerida a Pedir': 0
+            }]);
+
+            ws['!cols'] = [
+                { wch: 5 },
+                { wch: 12 },
+                { wch: 46 },
+                { wch: 12 },
+                { wch: 18 },
+                { wch: 22 },
+                { wch: 20 },
+                { wch: 12 },
+                { wch: 22 }
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Pedido Sugerido Proveedor');
+            XLSX.writeFile(wb, `ESSENZ-Pedido-Sugerido-Proveedor-${fechaHoy}.xlsx`);
+            showToast('Excel de Pedido Sugerido descargado');
+        };
+
+        window.copiarSugeridoProveedor = function() {
+            const lista = window.calcularSugeridoProveedor();
+            if (lista.length === 0) {
+                showToast('No hay referencias pendientes por pedir');
+                return;
+            }
+            const totalUnid = lista.reduce((a, b) => a + b.cantidadSugerida, 0);
+            const fecha = new Date().toLocaleDateString('es-CO');
+            const lineas = [
+                `*PEDIDO SUGERIDO PROVEEDOR - ESSENZ (${fecha})*`,
+                `Total referencias: ${lista.length} | Total frascos: ${totalUnid}`,
+                `----------------------------------`,
+                ...lista.map((x, i) => `${i + 1}. [${x.sku}] ${x.nombre} (${x.genero}) -> *${x.cantidadSugerida} unid.* (${x.prioridad})`)
+            ];
+            const texto = lineas.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(() => {
+                    showToast('Pedido sugerido copiado listo para pegar en WhatsApp');
+                }).catch(() => {
+                    showToast('No se pudo copiar automáticamente');
+                });
+            }
+        };
+
         window.exportarRespaldo = function() {
             const blob = new Blob([JSON.stringify(window.essenzState, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -980,6 +1362,18 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 'Valor Total Stock': (Number(i.stock) || 0) * (Number(i.precio) || 0)
             }));
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invRows), 'Inventario');
+
+            const sugeridoRows = window.calcularSugeridoProveedor().map(s => ({
+                'SKU': s.sku,
+                'Producto / Referencia': s.nombre,
+                'Género': s.genero,
+                'Stock Actual': s.stockActual,
+                'Pedidos Pendientes': s.pendientesPorMarcar,
+                'Ventas Históricas': s.ventasHistoricas,
+                'Prioridad': s.prioridad,
+                'Cantidad Sugerida Proveedor': s.cantidadSugerida
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sugeridoRows.length ? sugeridoRows : [{ 'SKU': '', 'Producto / Referencia': 'Inventario completo', 'Cantidad Sugerida Proveedor': 0 }]), 'Sugerido Proveedor');
 
             const carteraRows = (window.essenzState.pedidos || [])
                 .filter(p => (Number(p.total) || 0) > (Number(p.abono) || 0))
@@ -1108,6 +1502,31 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 bodyStyles: { fontSize: 8 }
             });
 
+            // Sugerido de Pedido a Proveedor
+            const sugeridoRows = window.calcularSugeridoProveedor().map(s => [
+                s.sku,
+                s.nombre,
+                s.genero,
+                String(s.stockActual),
+                String(s.pendientesPorMarcar),
+                s.prioridad,
+                `${s.cantidadSugerida} unid.`
+            ]);
+
+            docPdf.addPage();
+            docPdf.setFontSize(11);
+            docPdf.setFont('helvetica', 'bold');
+            docPdf.text('4. Sugerido de Pedido a Proveedor (Reposición y Faltantes)', 14, 16);
+
+            docPdf.autoTable({
+                startY: 20,
+                head: [['SKU', 'Referencia', 'Género', 'Stock', 'Pend.', 'Prioridad', 'Sugerido']],
+                body: sugeridoRows.length ? sugeridoRows : [['-', 'Sin faltantes por reponer', '-', '0', '0', '-', '0 unid.']],
+                theme: 'grid',
+                headStyles: { fillColor: [180, 83, 9], fontSize: 8 },
+                bodyStyles: { fontSize: 7.5 }
+            });
+
             // Inventario resumido
             const invRows = inventario.map((i, idx) => [
                 i.sku || ('ESZ-' + String(idx + 1).padStart(3, '0')),
@@ -1120,7 +1539,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             docPdf.addPage();
             docPdf.setFontSize(11);
             docPdf.setFont('helvetica', 'bold');
-            docPdf.text('4. Inventario y Existencias Actuales', 14, 16);
+            docPdf.text('5. Inventario y Existencias Actuales', 14, 16);
 
             docPdf.autoTable({
                 startY: 20,
@@ -1294,7 +1713,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         } catch (e) {}
 
         window.switchTab = function(tab) {
-            ['pedidos', 'inventario', 'cartera', 'gastos', 'reportes'].forEach(t => {
+            ['pedidos', 'inventario', 'sugerido', 'cartera', 'gastos', 'reportes'].forEach(t => {
                 const viewEl = document.getElementById('view-' + t);
                 const btn = document.getElementById('tab-btn-' + t);
                 if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
@@ -1428,7 +1847,49 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const q = (document.getElementById('search-pedidos')?.value || '').toLowerCase();
             const est = document.getElementById('filter-estado-pedido')?.value || 'TODOS';
             const tbody = document.getElementById('tbody-pedidos');
+            const summaryBar = document.getElementById('pendientes-stock-summary');
             if (!tbody) return;
+
+            // Calcular resumen visual de todos los pedidos pendientes frente al stock actual
+            const todosPendientes = window.essenzState.pedidos.filter(p => p.estado === 'Pendiente');
+            let listosParaMarcar = 0;
+            let conFaltanteStock = 0;
+            todosPendientes.forEach(p => {
+                const invMatch = window.findInventarioMatch(p.producto);
+                const cant = Number(p.cantidad) || 1;
+                const disp = invMatch ? (Number(invMatch.stock) || 0) : 0;
+                if (invMatch && disp >= cant) {
+                    listosParaMarcar++;
+                } else {
+                    conFaltanteStock++;
+                }
+            });
+
+            if (summaryBar) {
+                summaryBar.innerHTML = `
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pedidos Pendientes</p>
+                            <p class="text-lg font-extrabold text-slate-900 mt-0.5">${todosPendientes.length} pedido${todosPendientes.length === 1 ? '' : 's'}</p>
+                        </div>
+                        <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+                    </div>
+                    <div class="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Con Stock Disponible</p>
+                            <p class="text-lg font-extrabold text-emerald-800 mt-0.5">${listosParaMarcar} listo${listosParaMarcar === 1 ? '' : 's'} para marcar</p>
+                        </div>
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></span>
+                    </div>
+                    <div class="bg-rose-50/70 p-3.5 rounded-2xl border border-rose-200/80 flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Sin Stock / Faltante</p>
+                            <p class="text-lg font-extrabold text-rose-800 mt-0.5">${conFaltanteStock} por surtir</p>
+                        </div>
+                        <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    </div>
+                `;
+            }
 
             const filtered = window.essenzState.pedidos.filter(p => {
                 const matchText = (p.cliente + ' ' + p.producto + ' ' + p.contacto).toLowerCase().includes(q);
@@ -1451,6 +1912,28 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                     'Entregado': 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 };
                 const selectStyle = badgeColors[p.estado] || 'bg-white text-slate-800 border-slate-200';
+
+                // Conexión visual con inventario para pedidos en estado Pendiente
+                let stockBadgeHtml = '';
+                if (p.estado === 'Pendiente') {
+                    const invItem = window.findInventarioMatch(p.producto);
+                    const cantReq = Number(p.cantidad) || 1;
+                    if (!invItem) {
+                        stockBadgeHtml = `<div class="mt-1.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200"><i class="fa-solid fa-circle-question"></i> Sin SKU en catálogo</span></div>`;
+                    } else {
+                        const disp = Number(invItem.stock) || 0;
+                        if (disp <= 0) {
+                            stockBadgeHtml = `<div class="mt-1.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-xmark-circle"></i> ${invItem.sku}: Sin stock (0 unid.)</span></div>`;
+                        } else if (disp < cantReq) {
+                            stockBadgeHtml = `<div class="mt-1.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i class="fa-solid fa-triangle-exclamation"></i> ${invItem.sku}: Insuficiente (${disp} de ${cantReq})</span></div>`;
+                        } else if (disp - cantReq <= 2) {
+                            stockBadgeHtml = `<div class="mt-1.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-bell"></i> ${invItem.sku}: Stock bajo (${disp} disp.)</span></div>`;
+                        } else {
+                            stockBadgeHtml = `<div class="mt-1.5"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-check-circle"></i> ${invItem.sku}: Stock OK (${disp} disp.)</span></div>`;
+                        }
+                    }
+                }
+
                 return `
                     <tr class="hover:bg-slate-50/80">
                         <td class="py-3 px-4">
@@ -1458,8 +1941,11 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                             <p class="text-[11px] text-slate-400">${p.fecha} · ${p.contacto || 'Sin contacto'}</p>
                         </td>
                         <td class="py-3 px-4">
-                            <span class="font-semibold text-slate-800">${p.producto}</span>
-                            <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">x${p.cantidad}</span>
+                            <div>
+                                <span class="font-semibold text-slate-800">${p.producto}</span>
+                                <span class="ml-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">x${p.cantidad}</span>
+                            </div>
+                            ${stockBadgeHtml}
                         </td>
                         <td class="py-3 px-4 text-xs text-slate-600">${p.grabado}</td>
                         <td class="py-3 px-4">
@@ -1493,6 +1979,8 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const q = (document.getElementById('search-inventario')?.value || '').toLowerCase().trim();
             const genFilter = document.getElementById('filter-genero-inventario')?.value || 'TODOS';
             if (!tbody) return;
+
+            window.renderSugeridoProveedor();
 
             // Actualizar totales globales de existencias en inventario
             const totalStockSistema = window.essenzState.inventario.reduce((acc, item) => acc + (Number(item.stock) || 0), 0);
