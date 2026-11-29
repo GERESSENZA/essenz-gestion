@@ -164,11 +164,17 @@
             <!-- SECCIÓN 2: INVENTARIO Y CONTEO FÍSICO -->
             <section id="view-inventario" class="hidden space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900">Control de Inventario & Conteo Físico Real</h2>
-                        <p class="text-xs text-slate-500">Compara el stock teórico contra tu conteo físico y ajusta diferencias.</p>
+                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Control de Inventario & Conteo Físico Real</h2>
+                            <p class="text-xs text-slate-500">Compara el stock teórico contra tu conteo físico y ajusta diferencias.</p>
+                        </div>
+                        <div class="relative flex-1 max-w-md sm:ml-auto">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-inventario" oninput="window.renderInventario()" placeholder="Buscar por código SKU o nombre de producto..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        </div>
                     </div>
-                    <button onclick="window.openProductoModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                    <button onclick="window.openProductoModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
                         <i class="fa-solid fa-plus text-amber-400"></i> Agregar Referencia
                     </button>
                 </div>
@@ -178,6 +184,7 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Código SKU</th>
                                     <th class="py-3.5 px-4">Producto / Envase</th>
                                     <th class="py-3.5 px-4 text-center">Stock Sistema</th>
                                     <th class="py-3.5 px-4 text-center">Conteo Físico</th>
@@ -194,10 +201,14 @@
 
             <!-- SECCIÓN 3: CLIENTES Y CARTERA -->
             <section id="view-cartera" class="hidden space-y-4">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-bold text-slate-900">Cuentas por Cobrar & Historial de Clientes</h2>
                         <p class="text-xs text-slate-500">Consolidado de deuda por cliente y detalle de saldos pendientes por pedido.</p>
+                    </div>
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-cartera" oninput="window.renderCartera()" placeholder="Buscar cliente o producto en cartera..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
                     </div>
                 </div>
 
@@ -235,11 +246,17 @@
             <!-- SECCIÓN 4: GASTOS Y UTILIDAD -->
             <section id="view-gastos" class="hidden space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900">Registro de Gastos Operativos</h2>
-                        <p class="text-xs text-slate-500">Insumos, esencias, envases, envíos y costos de operación.</p>
+                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Registro de Gastos Operativos</h2>
+                            <p class="text-xs text-slate-500">Insumos, esencias, envases, envíos y costos de operación.</p>
+                        </div>
+                        <div class="relative flex-1 max-w-md sm:ml-auto">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="search-gastos" oninput="window.renderGastos()" placeholder="Buscar gasto por categoría o descripción..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        </div>
                     </div>
-                    <button onclick="window.openGastoModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                    <button onclick="window.openGastoModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
                         <i class="fa-solid fa-plus"></i> Registrar Gasto
                     </button>
                 </div>
@@ -264,10 +281,14 @@
 
             <!-- SECCIÓN 5: REPORTES & INDICADORES -->
             <section id="view-reportes" class="hidden space-y-6">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="text-base font-bold text-slate-900">Resumen Ejecutivo & Métricas Comerciales</h2>
                         <p class="text-xs text-slate-500">Consolidado financiero, volumen de unidades vendidas y ranking de referencias.</p>
+                    </div>
+                    <div class="relative flex-1 max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-reportes" oninput="window.renderAll()" placeholder="Filtrar indicadores y ranking por producto o cliente..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
                     </div>
                 </div>
 
@@ -397,9 +418,15 @@
                 <button onclick="window.closeModal('modal-producto')" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form onsubmit="event.preventDefault(); window.saveProducto();" class="space-y-3.5 mt-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre / Referencia *</label>
-                    <input type="text" id="prod-nombre" required placeholder="Ej. Frasco Luxury 50ml Dorado" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Código SKU *</label>
+                        <input type="text" id="prod-sku" required placeholder="Ej. ESZ-060" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono uppercase">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nombre / Referencia *</label>
+                        <input type="text" id="prod-nombre" required placeholder="Ej. Frasco Luxury 50ml Dorado" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -747,8 +774,10 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 });
 
                 if (referencia && !refMap.has(referencia)) {
+                    const skuNum = String(refMap.size + 1).padStart(3, '0');
                     refMap.set(referencia, {
                         id: 'PROD-' + (101 + refMap.size),
+                        sku: `ESZ-${skuNum}`,
                         nombre: `${nombre} - ${referencia} (${presentacion})`,
                         stock: 0,
                         fisico: 0,
@@ -944,12 +973,15 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         };
 
         window.saveProducto = async function() {
+            const skuRaw = (document.getElementById('prod-sku')?.value || '').trim().toUpperCase();
             const nombre = document.getElementById('prod-nombre').value.trim();
             const stock = parseInt(document.getElementById('prod-stock').value) || 0;
             const precio = parseFloat(document.getElementById('prod-precio').value) || 0;
+            const autoSku = 'ESZ-' + String(window.essenzState.inventario.length + 1).padStart(3, '0');
 
             window.essenzState.inventario.push({
                 id: 'PROD-' + Date.now(),
+                sku: skuRaw || autoSku,
                 nombre,
                 stock,
                 fisico: stock,
@@ -957,6 +989,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             });
 
             window.closeModal('modal-producto');
+            if (document.getElementById('prod-sku')) document.getElementById('prod-sku').value = '';
             document.getElementById('prod-nombre').value = '';
             document.getElementById('prod-stock').value = '0';
             document.getElementById('prod-precio').value = '0';
@@ -1101,21 +1134,34 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         window.renderInventario = function() {
             const tbody = document.getElementById('tbody-inventario');
             const datalist = document.getElementById('lista-productos-datalist');
+            const q = (document.getElementById('search-inventario')?.value || '').toLowerCase().trim();
             if (!tbody) return;
 
             if (datalist) {
-                datalist.innerHTML = window.essenzState.inventario.map(i => `<option value="${i.nombre}">`).join('');
+                datalist.innerHTML = window.essenzState.inventario.map((i, idx) => {
+                    const sku = i.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'));
+                    return `<option value="${i.nombre}">[${sku}] ${i.nombre}</option>`;
+                }).join('');
             }
 
-            if (window.essenzState.inventario.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Agrega tus referencias para controlar inventario y conteo físico.</td></tr>';
+            const filteredInv = window.essenzState.inventario.filter((item, idx) => {
+                const sku = (item.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'))).toLowerCase();
+                return !q || sku.includes(q) || (item.nombre || '').toLowerCase().includes(q);
+            });
+
+            if (filteredInv.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">No se encontraron referencias con ese criterio de búsqueda.</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = window.essenzState.inventario.map(item => {
+            tbody.innerHTML = filteredInv.map((item, idx) => {
+                const sku = item.sku || ('ESZ-' + String(idx + 1).padStart(3, '0'));
                 const diff = (Number(item.fisico) || 0) - (Number(item.stock) || 0);
                 return `
                     <tr class="hover:bg-slate-50/80">
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 font-mono text-xs font-bold text-slate-800">${sku}</span>
+                        </td>
                         <td class="py-3 px-4 font-bold text-slate-900">${item.nombre}</td>
                         <td class="py-3 px-4 text-center font-bold">${item.stock}</td>
                         <td class="py-3 px-4 text-center">
@@ -1140,22 +1186,28 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const tbody = document.getElementById('tbody-cartera');
             const gridClientes = document.getElementById('grid-deuda-por-cliente');
             const badgeClientes = document.getElementById('cartera-clientes-count');
+            const q = (document.getElementById('search-cartera')?.value || '').toLowerCase().trim();
             if (!tbody) return;
-            const conSaldo = window.essenzState.pedidos.filter(p => (Number(p.total) || 0) > (Number(p.abono) || 0));
+            const conSaldo = window.essenzState.pedidos.filter(p => {
+                const tieneSaldo = (Number(p.total) || 0) > (Number(p.abono) || 0);
+                if (!tieneSaldo) return false;
+                if (!q) return true;
+                return ((p.cliente || '') + ' ' + (p.producto || '') + ' ' + (p.contacto || '')).toLowerCase().includes(q);
+            });
 
             if (gridClientes) {
                 const deudaMap = new Map();
                 conSaldo.forEach(p => {
-                    const key = (p.cliente || 'Cliente sin nombre').trim();
-                    const saldo = (Number(p.total) || 0) - (Number(p.abono) || 0);
-                    const unid = Number(p.cantidad) || 1;
+                    const nombreCliente = (p.cliente || 'Sin cliente').trim();
+                    const key = nombreCliente.toLowerCase();
+                    const saldo = Math.max(0, (Number(p.total) || 0) - (Number(p.abono) || 0));
                     if (!deudaMap.has(key)) {
-                        deudaMap.set(key, { cliente: key, saldoTotal: 0, pedidosCount: 0, unidadesCount: 0 });
+                        deudaMap.set(key, { cliente: nombreCliente, saldoTotal: 0, pedidosCount: 0, unidadesCount: 0 });
                     }
-                    const item = deudaMap.get(key);
-                    item.saldoTotal += saldo;
-                    item.pedidosCount += 1;
-                    item.unidadesCount += unid;
+                    const entry = deudaMap.get(key);
+                    entry.saldoTotal += saldo;
+                    entry.pedidosCount += 1;
+                    entry.unidadesCount += (Number(p.cantidad) || 1);
                 });
 
                 const clientesDeuda = Array.from(deudaMap.values()).sort((a, b) => b.saldoTotal - a.saldoTotal);
@@ -1210,14 +1262,20 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
 
         window.renderGastos = function() {
             const tbody = document.getElementById('tbody-gastos');
+            const q = (document.getElementById('search-gastos')?.value || '').toLowerCase().trim();
             if (!tbody) return;
 
-            if (window.essenzState.gastos.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">No hay gastos registrados.</td></tr>';
+            const filteredGastos = window.essenzState.gastos.filter(g => {
+                if (!q) return true;
+                return ((g.categoria || '') + ' ' + (g.descripcion || '') + ' ' + (g.fecha || '')).toLowerCase().includes(q);
+            });
+
+            if (filteredGastos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">No hay gastos registrados que coincidan con la búsqueda.</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = window.essenzState.gastos.map(g => `
+            tbody.innerHTML = filteredGastos.map(g => `
                 <tr class="hover:bg-slate-50/80">
                     <td class="py-3 px-4 text-xs text-slate-500">${g.fecha}</td>
                     <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${g.categoria}</span></td>
@@ -1231,34 +1289,40 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         };
 
         window.renderAll = function() {
-            const totalVentas = window.essenzState.pedidos.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
-            const totalUnidades = window.essenzState.pedidos.reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
-            const totalRecaudado = window.essenzState.pedidos.reduce((acc, p) => acc + (Number(p.abono) || 0), 0);
+            const qRep = (document.getElementById('search-reportes')?.value || '').toLowerCase().trim();
+            const pedidosFiltradosRep = qRep
+                ? window.essenzState.pedidos.filter(p => ((p.cliente || '') + ' ' + (p.producto || '') + ' ' + (p.grabado || '') + ' ' + (p.estado || '')).toLowerCase().includes(qRep))
+                : window.essenzState.pedidos;
+
+            const totalVentas = pedidosFiltradosRep.reduce((acc, p) => acc + (Number(p.total) || 0), 0);
+            const totalUnidades = pedidosFiltradosRep.reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+            const totalRecaudado = pedidosFiltradosRep.reduce((acc, p) => acc + (Number(p.abono) || 0), 0);
             const totalCartera = Math.max(0, totalVentas - totalRecaudado);
             const totalGastos = window.essenzState.gastos.reduce((acc, g) => acc + (Number(g.monto) || 0), 0);
             const utilidad = totalRecaudado - totalGastos;
 
             document.getElementById('kpi-ventas').textContent = formatCOP(totalVentas);
-            document.getElementById('kpi-pedidos-count').textContent = `${window.essenzState.pedidos.length} pedidos registrados`;
+            document.getElementById('kpi-pedidos-count').textContent = `${pedidosFiltradosRep.length} pedidos registrados`;
             document.getElementById('kpi-unidades').textContent = totalUnidades.toLocaleString('es-CO');
             document.getElementById('kpi-cartera').textContent = formatCOP(totalCartera);
             document.getElementById('kpi-gastos').textContent = formatCOP(totalGastos);
             document.getElementById('kpi-utilidad').textContent = formatCOP(utilidad);
 
-            window.renderReportes(totalVentas, totalRecaudado, totalUnidades);
+            window.renderReportes(totalVentas, totalRecaudado, totalUnidades, pedidosFiltradosRep);
             window.renderPedidos();
             window.renderInventario();
             window.renderCartera();
             window.renderGastos();
         };
 
-        window.renderReportes = function(totalVentas, totalRecaudado, totalUnidades) {
+        window.renderReportes = function(totalVentas, totalRecaudado, totalUnidades, pedidosFuente) {
             const topContainer = document.getElementById('top-5-productos-list');
             const summaryContainer = document.getElementById('resumen-operativo-cards');
+            const listaPedidos = pedidosFuente || window.essenzState.pedidos;
             if (!topContainer) return;
 
             const conteoMap = new Map();
-            window.essenzState.pedidos.forEach(p => {
+            listaPedidos.forEach(p => {
                 const key = (p.producto || 'Sin referencia').trim();
                 const cant = Number(p.cantidad) || 1;
                 const val = Number(p.total) || 0;
@@ -1311,9 +1375,9 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             }
 
             if (summaryContainer) {
-                const entregados = window.essenzState.pedidos.filter(p => p.estado === 'Entregado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
-                const marcados = window.essenzState.pedidos.filter(p => p.estado === 'Marcado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
-                const pendientes = window.essenzState.pedidos.filter(p => p.estado === 'Pendiente').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+                const entregados = listaPedidos.filter(p => p.estado === 'Entregado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+                const marcados = listaPedidos.filter(p => p.estado === 'Marcado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+                const pendientes = listaPedidos.filter(p => p.estado === 'Pendiente').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
                 const pctRecaudo = totalVentas > 0 ? Math.round((totalRecaudado / totalVentas) * 100) : 0;
 
                 summaryContainer.innerHTML = `
