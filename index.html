@@ -67,15 +67,15 @@
                     <i class="fa-solid fa-spray-can-sparkles"></i>
                 </div>
                 <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">ESSENZ GESTION</h1>
-                <p class="text-xs text-slate-500">Acceso privado a plataforma de pedidos, inventario y cartera</p>
+                <p class="text-xs text-slate-500">Ingresa tus credenciales para acceder a la plataforma</p>
             </div>
 
-            <form onsubmit="handleLogin(event)" class="space-y-4">
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Usuario o Correo *</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Usuario *</label>
                     <div class="relative">
                         <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" id="login-username" required autocomplete="username" placeholder="Ej. admin@essenz.com" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                        <input type="text" id="login-username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Gerencia" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
                     </div>
                 </div>
 
@@ -83,7 +83,10 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña *</label>
                     <div class="relative">
                         <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer" title="Mostrar u ocultar contraseña">
+                            <i id="login-eye-icon" class="fa-solid fa-eye text-sm"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -91,7 +94,7 @@
                     Usuario o contraseña incorrectos. Verifica e intenta de nuevo.
                 </div>
 
-                <button type="submit" class="w-full py-3.5 px-5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                <button type="submit" onclick="handleLogin(event)" class="w-full py-3.5 px-5 rounded-xl text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
                     <i class="fa-solid fa-right-to-bracket text-amber-400"></i>
                     <span>Iniciar Sesión</span>
                 </button>
@@ -855,20 +858,33 @@
         ];
 
         function checkSessionAuth() {
-            const isLogged = sessionStorage.getItem(AUTH_SESSION_KEY) === 'authenticated';
+            const isAuth = sessionStorage.getItem(AUTH_SESSION_KEY) === 'authenticated';
             const loginScreen = document.getElementById('login-screen');
             if (!loginScreen) return;
-            if (isLogged) {
+            if (isAuth) {
                 loginScreen.classList.add('hidden');
             } else {
                 loginScreen.classList.remove('hidden');
             }
         }
 
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('login-password');
+            const eyeIcon = document.getElementById('login-eye-icon');
+            if (!passInput || !eyeIcon) return;
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.className = 'fa-solid fa-eye-slash text-sm';
+            } else {
+                passInput.type = 'password';
+                eyeIcon.className = 'fa-solid fa-eye text-sm';
+            }
+        }
+
         function handleLogin(event) {
-            event.preventDefault();
-            const userInput = document.getElementById('login-username').value.trim().toLowerCase();
-            const passInput = document.getElementById('login-password').value;
+            if (event) event.preventDefault();
+            const userInput = (document.getElementById('login-username').value || '').trim().toLowerCase();
+            const passInput = (document.getElementById('login-password').value || '').trim();
             const errorMsg = document.getElementById('login-error-msg');
 
             const isValid = VALID_USERS.some(u => u.user.toLowerCase() === userInput && u.pass === passInput);
@@ -876,7 +892,9 @@
                 sessionStorage.setItem(AUTH_SESSION_KEY, 'authenticated');
                 errorMsg.classList.add('hidden');
                 document.getElementById('login-screen').classList.add('hidden');
-                showToast('Bienvenido a ESSENZ GESTION', 'success');
+                if (typeof showToast === 'function') {
+                    showToast('Bienvenido a ESSENZ GESTION', 'success');
+                }
             } else {
                 errorMsg.classList.remove('hidden');
             }
