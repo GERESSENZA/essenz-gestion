@@ -150,8 +150,7 @@
                         <select id="filter-estado-pedido" onchange="window.renderPedidos()" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
                             <option value="TODOS">Todos los estados</option>
                             <option value="Pendiente">Pendiente</option>
-                            <option value="Marcado">Marcado</option>
-                            <option value="Grabado">Grabado</option>
+                            <option value="Pendiente Entrega">Pendiente Entrega</option>
                             <option value="Despachado">Despachado</option>
                             <option value="Entregado">Entregado</option>
                         </select>
@@ -551,8 +550,7 @@
                         <label class="block text-xs font-bold text-slate-600 mb-1">Estado</label>
                         <select id="ped-estado" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                             <option value="Pendiente">Pendiente</option>
-                            <option value="Marcado">Marcado</option>
-                            <option value="Grabado">Grabado</option>
+                            <option value="Pendiente Entrega">Pendiente Entrega</option>
                             <option value="Despachado">Despachado</option>
                             <option value="Entregado">Entregado</option>
                         </select>
@@ -1648,18 +1646,72 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         window.findInventarioMatch = function(textoProducto) {
             const q = (textoProducto || '').trim().toLowerCase();
             if (!q) return null;
-            return window.essenzState.inventario.find(item => {
-                const nom = (item.nombre || '').toLowerCase();
-                const sku = (item.sku || '').toLowerCase();
-                if (nom === q || sku === q) return true;
-                // Coincidencia flexible entre "Nombre (Referencia)" del pedido y "Nombre - Referencia (50 ml)" del inventario
-                const refMatch = q.match(/\(([^)]+)\)/);
-                const refInner = refMatch ? refMatch[1].trim() : '';
-                const nombreBase = q.replace(/\([^)]*\)/g, '').trim();
-                if (refInner && nom.includes(refInner)) return true;
-                if (nombreBase && nombreBase.length >= 4 && nom.startsWith(nombreBase)) return true;
+            const inv = window.essenzState.inventario || [];
+
+            // 1. Coincidencia exacta por SKU o por nombre completo
+            const exact = inv.find(item => {
+                const nom = (item.nombre || '').trim().toLowerCase();
+                const sku = (item.sku || '').trim().toLowerCase();
+                return nom === q || sku === q;
+            });
+            if (exact) return exact;
+
+            // 2. Normalizar quitando presentación "(50 ml)" / "(100 ml)" al final para evitar falsos positivos
+            const limpiarPresentacion = (str) => str
+                .replace(/\(\s*\d+\s*ml\s*\)/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const qSinMl = limpiarPresentacion(q);
+
+            const matchSinMl = inv.find(item => {
+                const nomSinMl = limpiarPresentacion((item.nombre || '').toLowerCase());
+                return nomSinMl === qSinMl;
+            });
+            if (matchSinMl) return matchSinMl;
+
+            // 3. Coincidencia por prefijo antes del guion ("Nombre - Inspiración...") o paréntesis de referencia ("Nombre (Inspiración...)")
+            const extraerNombreYRef = (str) => {
+                const s = limpiarPresentacion(str);
+                // Formato "Nombre - Inspiración de X"
+                const dashIdx = s.indexOf(' - ');
+                if (dashIdx > 0) {
+                    return {
+                        nombre: s.slice(0, dashIdx).trim(),
+                        ref: s.slice(dashIdx + 3).trim()
+                    };
+                }
+                // Formato "Nombre (Inspiración de X)"
+                const parenMatch = s.match(/^([^(]+)\((.+)\)$/);
+                if (parenMatch) {
+                    return {
+                        nombre: parenMatch[1].trim(),
+                        ref: parenMatch[2].trim()
+                    };
+                }
+                return { nombre: s, ref: '' };
+            };
+
+            const parsedQ = extraerNombreYRef(q);
+
+            // Buscar coincidencia exacta por la inspiración ("Inspiración de ...") o por el nombre principal
+            const matchEstructurado = inv.find(item => {
+                const parsedItem = extraerNombreYRef((item.nombre || '').toLowerCase());
+                if (parsedQ.ref && parsedItem.ref && parsedQ.ref === parsedItem.ref) return true;
+                if (parsedQ.nombre && parsedItem.nombre && parsedQ.nombre === parsedItem.nombre) return true;
                 return false;
-            }) || null;
+            });
+            if (matchEstructurado) return matchEstructurado;
+
+            // 4. Último recurso: coincidencia por inclusión con longitud mínima segura
+            if (qSinMl.length >= 5) {
+                return inv.find(item => {
+                    const nomSinMl = limpiarPresentacion((item.nombre || '').toLowerCase());
+                    return nomSinMl.includes(qSinMl) || (nomSinMl.length >= 5 && qSinMl.includes(nomSinMl));
+                }) || null;
+            }
+
+            return null;
         };
 
         window.checkDisponibilidadPedido = function() {
@@ -1722,8 +1774,8 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const prodItem = window.findInventarioMatch(producto);
             let inventarioDescontado = false;
 
-            // Descontar de inventario cuando se crea directamente como Marcado
-            if (prodItem && estado === 'Marcado') {
+            // Descontar de inventario cuando se crea directamente como Pendiente Entrega (Marcado)
+            if (prodItem && (estado === 'Pendiente Entrega' || estado === 'Marcado')) {
                 const stockActual = Number(prodItem.stock) || 0;
                 prodItem.stock = Math.max(0, stockActual - cantidad);
                 prodItem.fisico = Math.max(0, (Number(prodItem.fisico) || 0) - cantidad);
@@ -1733,7 +1785,9 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             window.essenzState.pedidos.unshift({
                 id: 'PED-' + Date.now(),
                 fecha: new Date().toLocaleDateString('es-CO'),
-                cliente, contacto, producto, cantidad, grabado, total, abono, estado,
+                cliente, contacto, producto, cantidad, grabado, total, abono,
+                estado: estado === 'Marcado' ? 'Pendiente Entrega' : estado,
+                marcado: (estado === 'Pendiente Entrega' || estado === 'Marcado'),
                 inventarioDescontado
             });
 
@@ -1758,11 +1812,14 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             const p = window.essenzState.pedidos.find(x => x.id === id);
             if (p) {
                 const estadoAnterior = p.estado;
-                p.estado = nuevoEstado;
+                const esAccionMarcar = (nuevoEstado === 'Marcado' || nuevoEstado === 'Pendiente Entrega');
+                const estadoFinal = esAccionMarcar ? 'Pendiente Entrega' : nuevoEstado;
+                p.estado = estadoFinal;
+                if (esAccionMarcar) p.marcado = true;
                 let msgExtra = '';
 
-                // Cada vez que se marque como "Marcado", descontar automáticamente del inventario si aún no se había descontado
-                if (nuevoEstado === 'Marcado' && estadoAnterior !== 'Marcado' && !p.inventarioDescontado) {
+                // Al presionar "Marcado" o pasar a "Pendiente Entrega", descontar automáticamente del inventario si aún no se había descontado
+                if (esAccionMarcar && estadoAnterior !== 'Pendiente Entrega' && estadoAnterior !== 'Marcado' && !p.inventarioDescontado) {
                     const prodItem = window.findInventarioMatch(p.producto);
                     if (prodItem) {
                         const cant = Number(p.cantidad) || 1;
@@ -1778,7 +1835,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 }
 
                 await persistData();
-                showToast('Estado actualizado a ' + nuevoEstado + msgExtra);
+                showToast('Marcado → Estado: ' + estadoFinal + msgExtra);
             }
         };
 
@@ -1993,18 +2050,18 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
 
             tbody.innerHTML = filtered.map(p => {
                 const saldo = Math.max(0, (Number(p.total) || 0) - (Number(p.abono) || 0));
+                const estadoNormalizado = (p.estado === 'Marcado' || p.estado === 'Grabado' || p.estado === 'En Grabado') ? 'Pendiente Entrega' : p.estado;
                 const badgeColors = {
                     'Pendiente': 'bg-slate-100 text-slate-700 border-slate-200',
-                    'Marcado': 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                    'Grabado': 'bg-amber-50 text-amber-700 border-amber-200',
+                    'Pendiente Entrega': 'bg-indigo-50 text-indigo-700 border-indigo-200',
                     'Despachado': 'bg-sky-50 text-sky-700 border-sky-200',
                     'Entregado': 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 };
-                const selectStyle = badgeColors[p.estado] || 'bg-white text-slate-800 border-slate-200';
+                const selectStyle = badgeColors[estadoNormalizado] || 'bg-white text-slate-800 border-slate-200';
 
                 // Conexión visual con inventario para pedidos en estado Pendiente
                 let stockBadgeHtml = '';
-                if (p.estado === 'Pendiente') {
+                if (estadoNormalizado === 'Pendiente') {
                     const invItem = window.findInventarioMatch(p.producto);
                     const cantReq = Number(p.cantidad) || 1;
                     if (!invItem) {
@@ -2045,16 +2102,15 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                         </td>
                         <td class="py-3 px-4">
                             <select onchange="window.updateEstadoPedido('${p.id}', this.value)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${selectStyle} cursor-pointer">
-                                <option value="Pendiente" ${p.estado==='Pendiente'?'selected':''}>Pendiente</option>
-                                <option value="Marcado" ${p.estado==='Marcado'?'selected':''}>Marcado</option>
-                                <option value="Grabado" ${(p.estado==='Grabado'||p.estado==='En Grabado')?'selected':''}>Grabado</option>
-                                <option value="Despachado" ${p.estado==='Despachado'?'selected':''}>Despachado</option>
-                                <option value="Entregado" ${p.estado==='Entregado'?'selected':''}>Entregado</option>
+                                <option value="Pendiente" ${estadoNormalizado==='Pendiente'?'selected':''}>Pendiente</option>
+                                <option value="Pendiente Entrega" ${estadoNormalizado==='Pendiente Entrega'?'selected':''}>Pendiente Entrega</option>
+                                <option value="Despachado" ${estadoNormalizado==='Despachado'?'selected':''}>Despachado</option>
+                                <option value="Entregado" ${estadoNormalizado==='Entregado'?'selected':''}>Entregado</option>
                             </select>
                         </td>
                         <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                            ${p.estado !== 'Marcado' ? `<button onclick="window.updateEstadoPedido('${p.id}', 'Marcado')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer" title="Marcar pedido">Marcado</button>` : ''}
-                            ${p.estado !== 'Entregado' ? `<button onclick="window.updateEstadoPedido('${p.id}', 'Entregado')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer" title="Finalizar como entregado">Entregado</button>` : ''}
+                            ${estadoNormalizado === 'Pendiente' ? `<button onclick="window.updateEstadoPedido('${p.id}', 'Marcado')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer" title="Marcar perfume y pasar a Pendiente Entrega">Marcado</button>` : ''}
+                            ${estadoNormalizado !== 'Entregado' ? `<button onclick="window.updateEstadoPedido('${p.id}', 'Entregado')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer" title="Finalizar como entregado">Entregado</button>` : ''}
                             <button onclick="window.deletePedido('${p.id}')" class="text-slate-400 hover:text-rose-600 p-1.5 cursor-pointer" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
                         </td>
                     </tr>
@@ -2347,7 +2403,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
 
             if (summaryContainer) {
                 const entregados = listaPedidos.filter(p => p.estado === 'Entregado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
-                const marcados = listaPedidos.filter(p => p.estado === 'Marcado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+                const pendientesEntrega = listaPedidos.filter(p => p.estado === 'Pendiente Entrega' || p.estado === 'Marcado').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
                 const pendientes = listaPedidos.filter(p => p.estado === 'Pendiente').reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
                 const pctRecaudo = totalVentas > 0 ? Math.round((totalRecaudado / totalVentas) * 100) : 0;
 
@@ -2361,8 +2417,8 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                         <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${entregados} frascos</span>
                     </div>
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-600">Unidades Marcadas</span>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${marcados} frascos</span>
+                        <span class="text-xs font-semibold text-slate-600">Pendientes por Entregar</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${pendientesEntrega} frascos</span>
                     </div>
                     <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-600">Unidades Pendientes</span>
