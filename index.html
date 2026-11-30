@@ -2551,13 +2551,24 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
 
             window.syncToFirebase = async function(data) {
                 try {
+                    const nowIso = data.updatedAt || new Date().toISOString();
                     const payload = {
                         pedidos: data.pedidos || [],
                         inventario: data.inventario || [],
                         gastos: data.gastos || [],
-                        updatedAt: data.updatedAt || new Date().toISOString()
+                        updatedAt: nowIso
                     };
                     await setDoc(stateDocRef, payload, { merge: true });
+
+                    // Respaldo automático silencioso diario en la nube (no sobrescribe ni interrumpe la operación)
+                    const fechaClave = nowIso.slice(0, 10);
+                    const backupDocRef = doc(db, "essenz_empresa", `respaldo_auto_${fechaClave}`);
+                    await setDoc(backupDocRef, {
+                        ...payload,
+                        tipoRespaldo: 'automatico_diario',
+                        fechaRespaldo: fechaClave
+                    }, { merge: true });
+
                     if (statusText) statusText.textContent = 'Nube Sincronizada';
                 } catch (err) {
                     console.error('Error guardando en Firebase:', err);
