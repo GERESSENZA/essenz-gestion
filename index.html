@@ -95,7 +95,7 @@
                         <span class="hidden md:inline">Importar</span>
                         <input type="file" accept=".json,.html" onchange="window.importarDesdeArchivo(event)" class="hidden">
                     </label>
-                    <button onclick="window.forzarLecturaNube()" id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 cursor-pointer transition" title="Haz clic para actualizar datos desde la nube">
+                    <button onclick="window.forzarLecturaNube()" id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 cursor-pointer transition" title="Haz clic para descargar tus datos reales desde Firebase">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span id="cloud-status-text">Conectando Nube...</span>
                     </button>
@@ -693,9 +693,13 @@
             if (u === 'Gerencia' && p === 'Gohan2018*') {
                 if (err) err.classList.add('hidden');
                 try { sessionStorage.setItem('essenz_auth', '1'); } catch (e) {}
-                document.getElementById('login-screen').classList.add('hidden');
-                document.getElementById('main-app-container').classList.remove('hidden');
+                const loginScr = document.getElementById('login-screen');
+                const mainApp = document.getElementById('main-app-container');
+                if (loginScr) loginScr.classList.add('hidden');
+                if (mainApp) mainApp.classList.remove('hidden');
+                if (typeof window.switchTab === 'function') window.switchTab('pedidos');
                 if (typeof window.renderAll === 'function') window.renderAll();
+                if (typeof window.forzarLecturaNube === 'function') window.forzarLecturaNube();
             } else {
                 if (err) err.classList.remove('hidden');
             }
@@ -1034,6 +1038,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         };
 
         const INITIAL_ESSENZ_DATA = buildInitialEssenzData();
+        let cloudLoadedOnce = false;
 
         // Recuperar inmediatamente caché local si existe para mostrar datos al instante sin sobrescribir
         let loadedLocalState = null;
@@ -1045,7 +1050,8 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                     loadedLocalState = {
                         pedidos: parsed.pedidos || [],
                         inventario: Array.isArray(parsed.inventario) ? parsed.inventario : INITIAL_ESSENZ_DATA.inventario,
-                        gastos: Array.isArray(parsed.gastos) ? parsed.gastos : []
+                        gastos: Array.isArray(parsed.gastos) ? parsed.gastos : [],
+                        updatedAt: parsed.updatedAt || ''
                     };
                 }
             }
@@ -1665,6 +1671,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         };
 
         async function persistData() {
+            window.essenzState.updatedAt = new Date().toISOString();
             try {
                 localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState));
             } catch (e) {}
@@ -1759,6 +1766,10 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             if (sessionStorage.getItem('essenz_auth') === '1') {
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('main-app-container').classList.remove('hidden');
+                setTimeout(() => {
+                    if (typeof window.switchTab === 'function') window.switchTab('pedidos');
+                    if (typeof window.renderAll === 'function') window.renderAll();
+                }, 50);
             }
         } catch (e) {}
 
@@ -2359,13 +2370,14 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
 
             window.syncToFirebase = async function(data) {
                 try {
+                    const stamp = data.updatedAt || new Date().toISOString();
                     await setDoc(stateDocRef, {
                         pedidos: data.pedidos || [],
                         inventario: data.inventario || [],
                         gastos: data.gastos || [],
-                        updatedAt: new Date().toISOString()
+                        updatedAt: stamp
                     });
-                    if (statusText) statusText.textContent = "Nube Sincronizada";
+                    if (statusText) statusText.textContent = `Nube OK (${(data.pedidos || []).length} ped.)`;
                 } catch (err) {
                     if (statusText) statusText.textContent = "Guardado Local";
                 }
@@ -2375,16 +2387,21 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
                 if (cloudData && (Array.isArray(cloudData.pedidos) || Array.isArray(cloudData.inventario))) {
                     const hasData = (cloudData.pedidos && cloudData.pedidos.length > 0) || (cloudData.inventario && cloudData.inventario.length > 0);
                     if (hasData) {
+                        cloudLoadedOnce = true;
                         window.essenzState = {
                             pedidos: cloudData.pedidos || [],
                             inventario: cloudData.inventario || [],
-                            gastos: cloudData.gastos || []
+                            gastos: cloudData.gastos || [],
+                            updatedAt: cloudData.updatedAt || new Date().toISOString()
                         };
                         const upgraded = window.enriquecerInventarioConGenero(window.essenzState);
                         try { localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState)); } catch (e) {}
                         window.renderAll();
                         if (upgraded) {
                             window.syncToFirebase(window.essenzState);
+                        }
+                        if (statusText) {
+                            statusText.textContent = `Nube OK (${window.essenzState.pedidos.length} ped.)`;
                         }
                         return true;
                     }
@@ -2393,30 +2410,37 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
             }
 
             window.forzarLecturaNube = async function() {
-                if (statusText) statusText.textContent = "Sincronizando...";
+                if (statusText) statusText.textContent = "Leyendo Nube...";
                 try {
                     const snap = await getDoc(stateDocRef);
                     if (snap.exists() && aplicarDatosNube(snap.data())) {
-                        showToast(`Datos actualizados desde la nube (${window.essenzState.pedidos.length} pedidos)`);
+                        const totFis = (window.essenzState.inventario || []).reduce((a, b) => a + (Number(b.fisico) || 0), 0);
+                        showToast(`Nube cargada: ${window.essenzState.pedidos.length} pedidos · ${totFis} unid. conteo físico · ${window.essenzState.gastos.length} gastos`);
+                    } else {
+                        showToast("La nube aún no tenía cambios nuevos; usando datos actuales");
                     }
-                    if (statusText) statusText.textContent = "Nube Sincronizada";
                 } catch (err) {
-                    if (statusText) statusText.textContent = "Modo Local Activo";
-                    showToast("No se pudo conectar con Firebase en este momento");
+                    if (statusText) statusText.textContent = "Error Conexión Nube";
+                    showToast("No se pudo conectar con Firebase desde esta ventana");
                 }
             };
 
-            onSnapshot(stateDocRef, (snap) => {
-                if (snap.exists()) {
-                    const ok = aplicarDatosNube(snap.data());
-                    if (!ok) {
-                        window.syncToFirebase(window.essenzState);
-                    }
-                } else {
+            // Primero leer explícitamente la nube antes de permitir cualquier escritura inicial
+            getDoc(stateDocRef).then((initialSnap) => {
+                if (initialSnap.exists() && aplicarDatosNube(initialSnap.data())) {
+                    // Datos reales de la nube aplicados sin sobrescribir nada
+                } else if (!cloudLoadedOnce) {
                     window.syncToFirebase(window.essenzState);
                 }
-                if (statusText) statusText.textContent = "Nube Sincronizada";
-            }, () => {
+
+                onSnapshot(stateDocRef, (snap) => {
+                    if (snap.exists()) {
+                        aplicarDatosNube(snap.data());
+                    }
+                }, () => {
+                    if (statusText) statusText.textContent = "Modo Local Activo";
+                });
+            }).catch(() => {
                 if (statusText) statusText.textContent = "Modo Local Activo";
                 window.renderAll();
             });
