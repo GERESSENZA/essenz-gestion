@@ -95,6 +95,10 @@
                         <span class="hidden md:inline">Importar</span>
                         <input type="file" accept=".json,.html" onchange="window.importarDesdeArchivo(event)" class="hidden">
                     </label>
+                    <button onclick="window.abrirInspectorRecuperacion()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 transition cursor-pointer flex items-center gap-1.5" title="Buscar conteo físico, gastos y pedidos en todas las rutas de la nube y navegador">
+                        <i class="fa-solid fa-database"></i>
+                        <span class="hidden md:inline">Recuperar Datos</span>
+                    </button>
                     <button onclick="window.forzarLecturaNube()" id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 cursor-pointer transition" title="Haz clic para descargar tus datos reales desde Firebase">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span id="cloud-status-text">Conectando Nube...</span>
@@ -659,6 +663,30 @@
                     <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">Aplicar Pago</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL RECUPERADOR PROFUNDO DE DATOS (NUBE Y NAVEGADOR) -->
+    <div id="modal-recuperar" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 p-6 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-database text-amber-500"></i> Diagnóstico & Recuperación de Datos
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Explorando todas las rutas de Firebase y memoria del navegador para encontrar tu conteo físico, gastos y pedidos marcados.</p>
+                </div>
+                <button onclick="window.closeModal('modal-recuperar')" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="lista-fuentes-recuperacion" class="mt-4 space-y-2.5 overflow-y-auto flex-1 pr-1">
+                <p class="text-xs text-slate-500 text-center py-6">Escaneando base de datos en la nube y almacenamiento local...</p>
+            </div>
+            <div class="pt-4 mt-3 border-t border-slate-100 flex justify-between items-center gap-2">
+                <button onclick="window.abrirInspectorRecuperacion()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i> Volver a escanear
+                </button>
+                <button onclick="window.closeModal('modal-recuperar')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">Cerrar</button>
+            </div>
         </div>
     </div>
 
@@ -2350,7 +2378,7 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
     <!-- CONEXIÓN FIRESTORE EN LA NUBE (essenz-gestion) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, getDocs, collection, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDstPOhLFIXnfiP_jygUvzbNXoBWvaSUxs",
@@ -2362,91 +2390,247 @@ NA	Inspiración de Club de Nuit Precieux I	1	Club de Nuit Precieux	Masculino	50 
         };
 
         const statusText = document.getElementById('cloud-status-text');
+        window._fuentesEncontradas = [];
 
         try {
             const app = initializeApp(firebaseConfig);
             const db = getFirestore(app);
             const stateDocRef = doc(db, "essenz_empresa", "estado_general");
 
+            function evaluarResumenEstado(obj) {
+                const peds = Array.isArray(obj?.pedidos) ? obj.pedidos : [];
+                const inv = Array.isArray(obj?.inventario) ? obj.inventario : [];
+                const gas = Array.isArray(obj?.gastos) ? obj.gastos : [];
+                const totFis = inv.reduce((a, b) => a + (Number(b.fisico) || 0), 0);
+                const totStock = inv.reduce((a, b) => a + (Number(b.stock) || 0), 0);
+                const marcados = peds.filter(p => p.estado === 'Marcado').length;
+                const zamaryMarcados = peds.filter(p => (p.cliente || '').toLowerCase().includes('zamary') && p.estado === 'Marcado').length;
+                const alejoPedidos = peds.filter(p => (p.cliente || '').toLowerCase().includes('alejandro')).length;
+                return {
+                    pedidosCount: peds.length,
+                    invCount: inv.length,
+                    gastosCount: gas.length,
+                    totFis,
+                    totStock,
+                    marcados,
+                    zamaryMarcados,
+                    alejoPedidos,
+                    updatedAt: obj?.updatedAt || 'Sin fecha',
+                    puntajeRiqueza: (totFis > 0 ? 500 : 0) + (gas.length * 50) + (zamaryMarcados * 30) + peds.length
+                };
+            }
+
+            window.restaurarFuenteSeleccionada = async function(idx) {
+                const fuente = window._fuentesEncontradas[idx];
+                if (!fuente || !fuente.data) return;
+                window.essenzState = {
+                    pedidos: fuente.data.pedidos || [],
+                    inventario: fuente.data.inventario || [],
+                    gastos: fuente.data.gastos || [],
+                    updatedAt: new Date().toISOString()
+                };
+                window.enriquecerInventarioConGenero(window.essenzState);
+                try { localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState)); } catch (e) {}
+                await window.syncToFirebase(window.essenzState);
+                window.renderAll();
+                window.closeModal('modal-recuperar');
+                showToast(`¡Datos restaurados desde ${fuente.origen}!`);
+            };
+
+            window.abrirInspectorRecuperacion = async function() {
+                const modal = document.getElementById('modal-recuperar');
+                const cont = document.getElementById('lista-fuentes-recuperacion');
+                if (modal) modal.classList.remove('hidden');
+                if (cont) cont.innerHTML = '<p class="text-xs text-slate-500 text-center py-8"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Buscando en todas las colecciones de Firebase y memoria del navegador...</p>';
+
+                const fuentes = [];
+
+                // 1. Revisar todas las claves de localStorage en este navegador
+                try {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const key = localStorage.key(i);
+                        const val = localStorage.getItem(key);
+                        if (val && (val.includes('"pedidos"') || val.includes('"inventario"'))) {
+                            try {
+                                const parsed = JSON.parse(val);
+                                if (parsed && (Array.isArray(parsed.pedidos) || Array.isArray(parsed.inventario))) {
+                                    fuentes.push({
+                                        origen: `Navegador Local (${key})`,
+                                        tipo: 'local',
+                                        data: parsed,
+                                        resumen: evaluarResumenEstado(parsed)
+                                    });
+                                }
+                            } catch (e) {}
+                        }
+                    }
+                } catch (e) {}
+
+                // 2. Revisar colección essenz_empresa completa en Firebase
+                try {
+                    const snapEmpresa = await getDocs(collection(db, "essenz_empresa"));
+                    snapEmpresa.forEach(d => {
+                        const data = d.data();
+                        if (data && (Array.isArray(data.pedidos) || Array.isArray(data.inventario))) {
+                            fuentes.push({
+                                origen: `Firebase Nube: essenz_empresa/${d.id}`,
+                                tipo: 'cloud',
+                                data,
+                                resumen: evaluarResumenEstado(data)
+                            });
+                        }
+                    });
+                } catch (e) {
+                    fuentes.push({
+                        origen: 'Firebase Nube: essenz_empresa',
+                        tipo: 'error',
+                        errorMsg: e.message || 'Sin acceso desde este dominio'
+                    });
+                }
+
+                // 3. Revisar posibles rutas alternativas de versiones anteriores
+                const rutasExtra = [
+                    ["essenz_gestion", "estado_general"],
+                    ["essenz_data", "main"],
+                    ["essenz", "datos"],
+                    ["artifacts", "default-app-id", "public", "data", "essenz_state"]
+                ];
+                for (const pathParts of rutasExtra) {
+                    try {
+                        const ref = doc(db, ...pathParts);
+                        const s = await getDoc(ref);
+                        if (s.exists()) {
+                            const data = s.data();
+                            if (data && (Array.isArray(data.pedidos) || Array.isArray(data.inventario))) {
+                                fuentes.push({
+                                    origen: `Firebase Ruta: ${pathParts.join('/')}`,
+                                    tipo: 'cloud',
+                                    data,
+                                    resumen: evaluarResumenEstado(data)
+                                });
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                window._fuentesEncontradas = fuentes;
+
+                if (!cont) return;
+                if (fuentes.length === 0) {
+                    cont.innerHTML = '<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">No se encontraron copias adicionales en este navegador ni en otras rutas de Firebase. Si trabajaste desde otro computador o navegador, ábrelo allí y pulsa <strong>JSON</strong> arriba a la derecha para pasarlo aquí.</div>';
+                    return;
+                }
+
+                fuentes.sort((a, b) => (b.resumen?.puntajeRiqueza || 0) - (a.resumen?.puntajeRiqueza || 0));
+
+                cont.innerHTML = fuentes.map((f, idx) => {
+                    if (f.tipo === 'error') {
+                        return `<div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700"><strong>${f.origen}:</strong> ${f.errorMsg}</div>`;
+                    }
+                    const r = f.resumen;
+                    const tieneTusCambios = r.totFis > 0 || r.gastosCount > 0 || r.zamaryMarcados > 0;
+                    return `
+                        <div class="p-4 rounded-2xl border ${tieneTusCambios ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-extrabold text-slate-900">${f.origen}</span>
+                                    ${tieneTusCambios ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">¡Contiene conteo físico / gastos / marcados!</span>' : ''}
+                                </div>
+                                <p class="text-[11px] text-slate-600">
+                                    <strong>${r.pedidosCount}</strong> pedidos · <strong>${r.totFis}</strong> unid. conteo físico · <strong>${r.gastosCount}</strong> gastos · <strong>${r.marcados}</strong> marcados (Zamary: ${r.zamaryMarcados}, Alejandro: ${r.alejoPedidos})
+                                </p>
+                                <p class="text-[10px] text-slate-400">Última actualización: ${r.updatedAt}</p>
+                            </div>
+                            <button onclick="window.restaurarFuenteSeleccionada(${idx})" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer">
+                                Cargar esta versión
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            };
+
             window.syncToFirebase = async function(data) {
                 try {
-                    const stamp = data.updatedAt || new Date().toISOString();
-                    await setDoc(stateDocRef, {
+                    const payload = {
                         pedidos: data.pedidos || [],
                         inventario: data.inventario || [],
                         gastos: data.gastos || [],
-                        updatedAt: stamp
-                    });
-                    if (statusText) statusText.textContent = `Nube OK (${(data.pedidos || []).length} ped.)`;
+                        updatedAt: data.updatedAt || new Date().toISOString()
+                    };
+                    await setDoc(stateDocRef, payload, { merge: true });
+                    if (statusText) statusText.textContent = 'Nube Sincronizada';
                 } catch (err) {
-                    if (statusText) statusText.textContent = "Guardado Local";
+                    console.error('Error guardando en Firebase:', err);
+                    if (statusText) statusText.textContent = 'Modo Local (Sin red)';
                 }
             };
-
-            function aplicarDatosNube(cloudData) {
-                if (cloudData && (Array.isArray(cloudData.pedidos) || Array.isArray(cloudData.inventario))) {
-                    const hasData = (cloudData.pedidos && cloudData.pedidos.length > 0) || (cloudData.inventario && cloudData.inventario.length > 0);
-                    if (hasData) {
-                        cloudLoadedOnce = true;
-                        window.essenzState = {
-                            pedidos: cloudData.pedidos || [],
-                            inventario: cloudData.inventario || [],
-                            gastos: cloudData.gastos || [],
-                            updatedAt: cloudData.updatedAt || new Date().toISOString()
-                        };
-                        const upgraded = window.enriquecerInventarioConGenero(window.essenzState);
-                        try { localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState)); } catch (e) {}
-                        window.renderAll();
-                        if (upgraded) {
-                            window.syncToFirebase(window.essenzState);
-                        }
-                        if (statusText) {
-                            statusText.textContent = `Nube OK (${window.essenzState.pedidos.length} ped.)`;
-                        }
-                        return true;
-                    }
-                }
-                return false;
-            }
 
             window.forzarLecturaNube = async function() {
-                if (statusText) statusText.textContent = "Leyendo Nube...";
                 try {
+                    if (statusText) statusText.textContent = 'Leyendo Nube...';
                     const snap = await getDoc(stateDocRef);
-                    if (snap.exists() && aplicarDatosNube(snap.data())) {
-                        const totFis = (window.essenzState.inventario || []).reduce((a, b) => a + (Number(b.fisico) || 0), 0);
-                        showToast(`Nube cargada: ${window.essenzState.pedidos.length} pedidos · ${totFis} unid. conteo físico · ${window.essenzState.gastos.length} gastos`);
-                    } else {
-                        showToast("La nube aún no tenía cambios nuevos; usando datos actuales");
+                    if (snap.exists()) {
+                        const cloudData = snap.data();
+                        if (cloudData && Array.isArray(cloudData.pedidos) && cloudData.pedidos.length > 0) {
+                            window.essenzState = {
+                                pedidos: cloudData.pedidos || [],
+                                inventario: Array.isArray(cloudData.inventario) ? cloudData.inventario : window.essenzState.inventario,
+                                gastos: Array.isArray(cloudData.gastos) ? cloudData.gastos : [],
+                                updatedAt: cloudData.updatedAt || ''
+                            };
+                            const addedGen = window.enriquecerInventarioConGenero(window.essenzState);
+                            try { localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState)); } catch (e) {}
+                            if (addedGen) {
+                                await window.syncToFirebase(window.essenzState);
+                            }
+                            window.renderAll();
+                            if (statusText) statusText.textContent = `Nube OK (${window.essenzState.pedidos.length} ped.)`;
+                            cloudLoadedOnce = true;
+                            return;
+                        }
                     }
+                    if (!cloudLoadedOnce && window.essenzState.pedidos.length > 0) {
+                        await window.syncToFirebase(window.essenzState);
+                        cloudLoadedOnce = true;
+                    }
+                    if (statusText) statusText.textContent = `Nube OK (${window.essenzState.pedidos.length} ped.)`;
                 } catch (err) {
-                    if (statusText) statusText.textContent = "Error Conexión Nube";
-                    showToast("No se pudo conectar con Firebase desde esta ventana");
+                    console.error('Error leyendo Firebase:', err);
+                    if (statusText) statusText.textContent = 'Modo Local';
                 }
             };
 
-            // Primero leer explícitamente la nube antes de permitir cualquier escritura inicial
-            getDoc(stateDocRef).then((initialSnap) => {
-                if (initialSnap.exists() && aplicarDatosNube(initialSnap.data())) {
-                    // Datos reales de la nube aplicados sin sobrescribir nada
-                } else if (!cloudLoadedOnce) {
-                    window.syncToFirebase(window.essenzState);
-                }
+            await window.forzarLecturaNube();
 
-                onSnapshot(stateDocRef, (snap) => {
-                    if (snap.exists()) {
-                        aplicarDatosNube(snap.data());
+            onSnapshot(stateDocRef, (docSnap) => {
+                if (!docSnap.exists()) return;
+                const cloudData = docSnap.data();
+                if (cloudData && Array.isArray(cloudData.pedidos) && cloudData.pedidos.length > 0) {
+                    const localTime = window.essenzState.updatedAt || '';
+                    const cloudTime = cloudData.updatedAt || '';
+                    if (!cloudLoadedOnce || (cloudTime && cloudTime > localTime)) {
+                        window.essenzState = {
+                            pedidos: cloudData.pedidos || [],
+                            inventario: Array.isArray(cloudData.inventario) ? cloudData.inventario : window.essenzState.inventario,
+                            gastos: Array.isArray(cloudData.gastos) ? cloudData.gastos : [],
+                            updatedAt: cloudTime
+                        };
+                        window.enriquecerInventarioConGenero(window.essenzState);
+                        try { localStorage.setItem('essenz_gestion_data_v4_real', JSON.stringify(window.essenzState)); } catch (e) {}
+                        cloudLoadedOnce = true;
+                        window.renderAll();
                     }
-                }, () => {
-                    if (statusText) statusText.textContent = "Modo Local Activo";
-                });
-            }).catch(() => {
-                if (statusText) statusText.textContent = "Modo Local Activo";
-                window.renderAll();
+                    if (statusText) statusText.textContent = `Nube OK (${window.essenzState.pedidos.length} ped.)`;
+                }
+            }, (err) => {
+                console.warn('onSnapshot alerta:', err);
             });
-        } catch (e) {
-            if (statusText) statusText.textContent = "Modo Local Activo";
-            window.renderAll();
+
+        } catch (initErr) {
+            console.error('Error inicializando Firebase:', initErr);
+            if (statusText) statusText.textContent = 'Modo Local';
+            window.syncToFirebase = async function() {};
+            window.forzarLecturaNube = async function() {};
         }
     </script>
 </body>
